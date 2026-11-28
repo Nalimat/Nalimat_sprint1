@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { clsx } from "clsx";
-import { ArrowLeft, Check, ChevronDown, Cloud, FileCheck2, Mail, Receipt, Rocket, ShieldCheck, ThumbsUp, UserRound } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { ArrowLeft, Check, ChevronDown, Cloud, FileCheck2, Loader2, Mail, Receipt, Rocket, ShieldCheck, ThumbsUp, UserRound } from "lucide-react";
+import { supabase, SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 import { useAuth } from "../auth/AuthProvider";
 import { HOME_FOR } from "../auth/RequireRole";
 import type { Role } from "../lib/types";
@@ -140,6 +140,51 @@ export default function Login() {
     } finally { setBusy(false); }
   };
 
+  // ---------- Google / Apple sign-in ----------
+  const [oauthBusy, setOauthBusy] = useState<"" | "google" | "apple">("");
+  const [oauthErr, setOauthErr] = useState("");
+  useEffect(() => {
+    // Errors from the provider come back on the redirect URL.
+    const q = new URLSearchParams(window.location.search + "&" + window.location.hash.slice(1));
+    const d = q.get("error_description");
+    if (d) { setOauthErr(d.replace(/\+/g, " ")); window.history.replaceState(null, "", "/login"); }
+  }, []);
+  const oauth = async (p: "google" | "apple") => {
+    const label = p === "google" ? "Google" : "Apple";
+    setOauthErr(""); setOauthBusy(p);
+    try {
+      let enabled = true;
+      try {
+        const s = await (await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })).json();
+        enabled = !!s?.external?.[p];
+      } catch { /* settings check is best-effort */ }
+      if (!enabled) throw new Error(`${label} sign-in isn't switched on yet. Use your email for now.`);
+      const { error } = await supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: `${window.location.origin}/login` } });
+      if (error) throw error;
+      // Browser now leaves for the provider's page.
+    } catch (x) {
+      setOauthBusy("");
+      setOauthErr(authMsg(x));
+    }
+  };
+  const Social = (
+    <div className="grid gap-2.5">
+      <button type="button" onClick={() => oauth("google")} disabled={!!oauthBusy}
+        className="flex h-11 items-center justify-center gap-2.5 rounded-lg border border-rule bg-white text-[14.5px] font-semibold text-ink transition hover:bg-mist disabled:opacity-60">
+        {oauthBusy === "google" ? <Loader2 className="size-[18px] animate-spin" /> : <GoogleIcon />}Continue with Google
+      </button>
+      <button type="button" onClick={() => oauth("apple")} disabled={!!oauthBusy}
+        className="flex h-11 items-center justify-center gap-2.5 rounded-lg bg-black text-[14.5px] font-semibold text-white transition hover:bg-[#222] disabled:opacity-60">
+        {oauthBusy === "apple" ? <Loader2 className="size-[18px] animate-spin" /> : <AppleIcon />}Continue with Apple
+      </button>
+      {oauthErr && <p role="alert" className="text-center text-[13px] text-coral-800">{oauthErr}</p>}
+    </div>
+  );
+  const OrEmail = (
+    <div className="my-5 flex items-center gap-3 text-[13px] text-ink-3">
+      <span className="h-px flex-1 bg-rule" />or use your email<span className="h-px flex-1 bg-rule" />
+    </div>
+  );
 
   const RoleSwitch = (
     <div role="radiogroup" aria-label="Sign in as" className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-mist-2 p-1">
@@ -186,6 +231,8 @@ export default function Login() {
                 <form onSubmit={submitEmail} noValidate className="animate-in">
                   <Head title="Sign in" sub={role === "admin" ? "Open the NALIMAT admin console." : "Track your projects, invoices and requests."} />
                   {RoleSwitch}
+                  {Social}
+                  {OrEmail}
                   <Input label="Email address" type="email" autoComplete="username" autoFocus value={f.email} onChange={set("email")} error={err.email} />
                   <div className="mt-3 flex justify-end"><LinkBtn onClick={() => go("forgot")}>Forgot password?</LinkBtn></div>
                   <Submit>Continue</Submit>
@@ -216,6 +263,8 @@ export default function Login() {
               {step === "signup" && (
                 <form onSubmit={submitSignup} noValidate className="animate-in">
                   <Head title="Create your account" sub="Follow your project, invoices and requests in one place." />
+                  {Social}
+                  {OrEmail}
                   <div className="grid gap-4">
                     <Input label="Full name" autoComplete="name" autoFocus value={f.name} onChange={set("name")} error={err.name} />
                     <Input label="Email address" type="email" autoComplete="email" value={f.suEmail} onChange={set("suEmail")} error={err.suEmail} />
@@ -415,5 +464,24 @@ function Showcase({ scene, role }: { scene: "signin" | "signup"; role: Role }) {
         </div>
       </div>
     </aside>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-[18px]" aria-hidden>
+      <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z" />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-[18px]" fill="currentColor" aria-hidden>
+      <path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.83c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.05-.52 2.68-1.28z" />
+    </svg>
   );
 }
