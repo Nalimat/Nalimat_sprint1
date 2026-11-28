@@ -33,14 +33,18 @@ After the person signs up, run in the Supabase SQL editor:
 update public.profiles set role = 'admin' where email = 'person@example.com';
 ```
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers static assets)
 
-- Build command: `npm run build`
-- Output directory: `dist`
-- `public/_redirects` sends all routes to `index.html` (SPA).
+```bash
+npm run build
+npx wrangler deploy      # uses wrangler.jsonc, serves dist/ with SPA fallback
+```
+
+Live: https://nalimat.nalimat-web.workers.dev
 
 Then in Supabase → Authentication → URL Configuration, set **Site URL** to the live domain and add
 `https://<your-domain>/**` and `http://localhost:5173/**` to **Redirect URLs** (needed for email
 confirmation and password reset links).
 
 `legacy/` holds the earlier static HTML prototype for reference.
+
