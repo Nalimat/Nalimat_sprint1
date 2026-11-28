@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NALIMAT Console</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      /* Retro palette: #264653 #2A9D8F #E9C46A #F4A261 #E76F51 on cream
+         Layout & component system modelled on Atlassian-style product UI */
+      --brand: #264653;
+      --brand-hover: #1D3640;
+      --brand-pressed: #152830;
+      --brand-wash: #E3EEF0;
+      --brand-wash-hover: #CFE2E5;
+      --accent: #E9C46A;
+      --accent-wash: #FBF3DD;
+
+      --text: #2B2A28;
+      --text-subtle: #57514A;
+      --text-subtlest: #7D756C;
+      --text-disabled: #A39A90;
+      --link: #264653;
+
+      --surface: #FFFFFF;
+      --surface-sunken: #F5F0E6;
+      --surface-hover: #EFE9E0;
+      --neutral: rgba(45,35,25,.06);
+      --neutral-hover: rgba(45,35,25,.14);
+      --neutral-pressed: rgba(45,35,25,.31);
+      --border: rgba(45,35,25,.14);
+      --border-bold: #E6DDD0;
+      --raised: 0 1px 1px rgba(45,35,25,.25), 0 0 1px rgba(45,35,25,.31);
+      --overlay: 0 8px 12px rgba(45,35,25,.15), 0 0 1px rgba(45,35,25,.31);
+
+      /* Lozenge (status) tokens */
+      --lz-blue: #B2452C;  --lz-blue-bg: #FCE6DF;
+      --lz-yellow: #7A5B00; --lz-yellow-bg: #FBF0D2;
+      --lz-green: #1E6F65; --lz-green-bg: #DDF3EF;
+      --lz-grey: #5C534A;  --lz-grey-bg: #EFE9E0;
+      --danger: #C9372C;
+
+      --ease: cubic-bezier(.15,1,.3,1);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, "Helvetica Neue", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, Menlo, monospace;
+      --top-h: 56px;
+      --side-w: 248px;
+
+      /* Shape scale — one radius per element size */
+      --r-xs: 4px;   /* lozenges, kbd, tags */
+      --r: 6px;      /* buttons, inputs, nav items */
+      --r-lg: 10px;  /* cards, panels, modals */
+      --r-xl: 14px;  /* banners, illustrations */
+      --shadow-card: 0 1px 2px rgba(45,35,25,.08), 0 0 0 1px rgba(45,35,25,.06);
+      --shadow-hover: 0 8px 20px -6px rgba(45,35,25,.18), 0 0 0 1px rgba(45,35,25,.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root { height: 100%; }
+    body { font-family: var(--font); font-size: 14px; line-height: 20px; color: var(--text); background: var(--surface); -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid #2A9D8F; outline-offset: 2px; border-radius: var(--r); }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+
+    /* ================= Top navigation ================= */
+    .topnav {
+      height: var(--top-h); display: flex; align-items: center; gap: 4px; padding: 0 12px;
+      background: var(--surface); border-bottom: 1px solid var(--border); position: relative; z-index: 20;
+    }
+    .tn-icon { width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: none; border-radius: var(--r); color: var(--text-subtle); position: relative; }
+    .tn-icon:hover { background: var(--neutral); color: var(--text); }
+    .tn-icon:active { background: var(--neutral-hover); }
+    .tn-logo { display: flex; align-items: center; gap: 8px; padding: 0 8px; height: 32px; border-radius: var(--r); color: var(--brand); font-weight: 653; letter-spacing: .02em; margin-right: 8px; }
+    .tn-logo:hover { background: var(--neutral); text-decoration: none; }
+    .tn-mark { width: 24px; height: 24px; border-radius: 4px; background: var(--brand); color: var(--accent); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+    .tn-links { display: flex; align-items: center; height: 100%; }
+    .tn-link {
+      height: 100%; display: flex; align-items: center; gap: 4px; padding: 0 8px; border: 0; background: none;
+      color: var(--text-subtle); font-weight: 500; position: relative; white-space: nowrap;
+    }
+    .tn-link > span { padding: 6px 4px; border-radius: var(--r); display: flex; align-items: center; gap: 2px; }
+    .tn-link:hover > span { background: var(--neutral); color: var(--text); }
+    .tn-link.on { color: var(--brand); }
+    .tn-link.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; background: var(--brand); border-radius: 3px 3px 0 0; }
+    .btn-create { margin-left: 8px; }
+    .tn-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+    .tn-search {
+      display: flex; align-items: center; gap: 8px; height: 32px; width: 220px; padding: 0 8px;
+      border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text-subtlest); margin-right: 6px; transition: width .2s var(--ease), border-color .15s;
+    }
+    .tn-search:hover { background: var(--surface-hover); }
+    .tn-search .kbd { margin-left: auto; }
+    .badge-dot { position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+    .kbd { font-family: var(--mono); font-size: 11px; line-height: 16px; color: var(--text-subtlest); border: 1px solid var(--border); background: var(--surface-sunken); border-radius: var(--r); padding: 0 5px; }
+
+    /* ================= Layout ================= */
+    .layout { display: flex; height: calc(100% - var(--top-h)); }
+    .side {
+      width: var(--side-w); flex-shrink: 0; background: var(--surface-sunken); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; position: relative; transition: width .3s var(--ease);
+    }
+    .side.collapsed { width: 20px; }
+    .side.collapsed .side-inner { opacity: 0; pointer-events: none; }
+    .side-inner { display: flex; flex-direction: column; height: 100%; overflow: hidden; transition: opacity .15s; min-width: var(--side-w); }
+    .side-collapse {
+      position: absolute; top: 24px; right: -12px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #fff; color: var(--text-subtle);
+      box-shadow: var(--raised); display: grid; place-items: center; z-index: 5; opacity: 0; transition: opacity .15s, background .15s, transform .3s var(--ease);
+    }
+    .side:hover .side-collapse, .side.collapsed .side-collapse, .side-collapse:focus-visible { opacity: 1; }
+    .side-collapse:hover { background: var(--brand); color: #fff; }
+    .side.collapsed .side-collapse { transform: rotate(180deg); }
+    .side-ws { display: flex; align-items: center; gap: 10px; padding: 20px 16px 16px; }
+    .ws-avatar { width: 32px; height: 32px; border-radius: 4px; background: var(--brand); color: var(--accent); display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+    .ws-name { font-weight: 600; color: var(--text); line-height: 18px; }
+    .ws-type { font-size: 12px; color: var(--text-subtlest); line-height: 16px; }
+    .side-nav { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
+    .side-heading { font-size: 11px; font-weight: 700; color: var(--text-subtlest); text-transform: uppercase; letter-spacing: .02em; padding: 16px 8px 6px; }
+    .side-item {
+      width: 100%; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; border: 0; border-radius: var(--r);
+      background: none; color: var(--text-subtle); font-weight: 500; text-align: left; transition: background .1s, color .1s;
+    }
+    .side-item:hover { background: var(--neutral); color: var(--text); text-decoration: none; }
+    .side-item:active { background: var(--neutral-hover); }
+    .side-item.on { background: var(--brand-wash); color: var(--brand); }
+    .side-item.on:hover { background: var(--brand-wash-hover); }
+    .side-item svg { flex-shrink: 0; }
+    .side-count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-subtle); background: var(--neutral); border-radius: 8px; padding: 0 6px; line-height: 16px; }
+    .side-item.on .side-count { background: var(--brand); color: #fff; }
+    .side-sep { height: 2px; background: var(--border); margin: 8px 8px; border-radius: 1px; opacity: .6; }
+    .side-foot { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-subtlest); }
+
+    .content { flex: 1; overflow-y: auto; min-width: 0; }
+    .page { max-width: 1280px; padding: 24px 40px 64px; animation: pageIn .35s var(--ease) both; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(4px); } }
+
+    /* Page header */
+    .crumbs { display: flex; align-items: center; gap: 0; font-size: 14px; color: var(--text-subtlest); margin-bottom: 8px; flex-wrap: wrap; }
+    .crumbs a, .crumbs button { color: var(--text-subtlest); background: none; border: 0; padding: 0; }
+    .crumbs a:hover, .crumbs button:hover { color: var(--text-subtle); text-decoration: underline; }
+    .crumbs .sep { padding: 0 8px; color: var(--text-disabled); }
+    .ph { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .ph h1 { font-size: 24px; line-height: 28px; font-weight: 500; color: var(--text); letter-spacing: -.01em; }
+    .ph p { color: var(--text-subtle); margin-top: 6px; max-width: 680px; }
+    .ph-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; border-radius: var(--r);
+      background: var(--neutral); color: var(--text-subtle); font-weight: 500; white-space: nowrap; transition: background .1s;
+    }
+    .btn:hover { background: var(--neutral-hover); color: var(--text); text-decoration: none; }
+    .btn:active { background: var(--neutral-pressed); }
+    .btn:disabled { background: var(--neutral); color: var(--text-disabled); cursor: not-allowed; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); color: #fff; }
+    .btn-primary:active { background: var(--brand-pressed); }
+    .btn-primary:disabled { background: var(--neutral); color: var(--text-disabled); }
+    .btn-subtle { background: none; }
+    .btn-subtle:hover { background: var(--neutral); }
+    .btn-warning { background: var(--accent); color: #2B2A28; }
+    .btn-warning:hover { background: #DDB24F; color: #2B2A28; }
+    .btn-sm { height: 24px; padding: 0 8px; font-size: 13px; }
+
+    /* Lozenge */
+    .lz { display: inline-block; font-size: 11px; font-weight: 700; line-height: 16px; text-transform: uppercase; padding: 0 4px; border-radius: var(--r); white-space: nowrap; vertical-align: middle; letter-spacing: .01em; }
+    .lz-new { color: var(--lz-blue); background: var(--lz-blue-bg); }
+    .lz-discuss { color: var(--lz-yellow); background: var(--lz-yellow-bg); }
+    .lz-won { color: var(--lz-green); background: var(--lz-green-bg); }
+    .lz-closed { color: var(--lz-grey); background: var(--lz-grey-bg); }
+    .lz-bold.lz-new { color: #fff; background: #E76F51; }
+    .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--r); border: 1px solid var(--border); color: var(--text-subtle); font-size: 12px; background: var(--surface); white-space: nowrap; }
+
+    /* Avatar */
+    .av { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; flex-shrink: 0; box-shadow: 0 0 0 2px #fff; }
+    .av-lg { width: 32px; height: 32px; font-size: 12px; }
+    .av-sq { border-radius: var(--r); box-shadow: none; }
+    .av-0 { background: #264653; color: #fff; }
+    .av-1 { background: #E9C46A; color: #264653; }
+    .av-2 { background: #E6DDD0; color: #264653; }
+    .av-3 { background: #57514A; color: #fff; }
+
+    /* Section boxes */
+    .box { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+    .box-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .box-head h2 { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text); }
+    .box-head .sub { color: var(--text-subtlest); font-size: 12px; margin-top: 2px; }
+    .box-body { padding: 16px; }
+    .h-section { font-size: 16px; font-weight: 600; margin: 32px 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .h-section:first-child { margin-top: 0; }
+    .reveal { animation: reveal .45s var(--ease) both; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
+
+    .grid { display: grid; gap: 16px; }
+    .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+
+    /* Stat */
+    .stat { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .stat-label { color: var(--text-subtle); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+    .stat-value { font-size: 28px; line-height: 32px; font-weight: 600; color: var(--text); margin-top: 4px; }
+    .stat-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .stat-note { font-size: 12px; color: var(--text-subtlest); margin-top: 4px; }
+    .stat-note b { color: var(--lz-green); font-weight: 600; }
+
+    /* Tabs (underline) */
+    .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+    .tab { position: relative; border: 0; background: none; padding: 6px 8px 8px; margin-right: 8px; color: var(--text-subtle); font-weight: 500; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .tab:hover { color: var(--text); }
+    .tab.on { color: var(--brand); }
+    .tab::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -2px; height: 2px; background: transparent; border-radius: 1px; transition: background .15s; }
+    .tab:hover::after { background: var(--neutral-hover); }
+    .tab.on::after { background: var(--brand); }
+    .tab .c { font-size: 12px; font-weight: 700; color: var(--text-subtle); background: var(--neutral); border-radius: 8px; padding: 0 6px; line-height: 16px; }
+    .tab.on .c { background: var(--brand-wash); color: var(--brand); }
+
+    /* Filter bar */
+    .filters { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tf { position: relative; display: flex; align-items: center; }
+    .tf svg { position: absolute; left: 8px; color: var(--text-subtlest); pointer-events: none; }
+    .input, .select {
+      height: 32px; border: 2px solid var(--border-bold); border-radius: var(--r); background: var(--surface-sunken); padding: 0 8px; transition: background .15s, border-color .15s;
+    }
+    .input:hover, .select:hover { background: var(--surface-hover); }
+    .input:focus, .select:focus, textarea:focus { outline: none; background: #fff; border-color: var(--brand); }
+    .tf .input { padding-left: 30px; width: 240px; }
+    .select { padding-right: 28px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2344546F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; cursor: pointer; }
+
+    /* Table (repo-list style) */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-subtle); padding: 8px; border-bottom: 2px solid var(--border); white-space: nowrap; user-select: none; }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { background: var(--surface-hover); }
+    tbody td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr { transition: background .1s; animation: rowIn .3s var(--ease) both; }
+    tbody tr:hover { background: var(--surface-hover); }
+    tbody tr.sel { background: var(--brand-wash); }
+    @keyframes rowIn { from { opacity: 0; } }
+    .row-main { display: flex; align-items: center; gap: 12px; min-width: 260px; }
+    .row-title { font-weight: 500; color: var(--link); border: 0; background: none; padding: 0; text-align: left; }
+    .row-title:hover { text-decoration: underline; }
+    .row-sub { font-size: 12px; color: var(--text-subtlest); }
+    .chk { width: 14px; height: 14px; accent-color: var(--brand); cursor: pointer; vertical-align: middle; }
+    .muted { color: var(--text-subtlest); }
+    .table-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; color: var(--text-subtlest); font-size: 12px; }
+    .pager { display: flex; gap: 4px; }
+    .pager button { min-width: 32px; height: 32px; border: 0; border-radius: var(--r); background: none; color: var(--text-subtle); font-weight: 500; }
+    .pager button:hover:not(:disabled) { background: var(--neutral); }
+    .pager button.on { background: var(--brand-wash); color: var(--brand); }
+    .pager button:disabled { color: var(--text-disabled); cursor: not-allowed; }
+    .bulk { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r); background: var(--brand); color: #fff; margin-bottom: 12px; animation: reveal .2s var(--ease); font-size: 13px; }
+    .bulk .btn { height: 24px; font-size: 13px; background: rgba(255,255,255,.12); color: #fff; }
+    .bulk .btn:hover { background: rgba(255,255,255,.22); }
+
+    /* Chart */
+    .chart-wrap { position: relative; }
+    .chart-wrap svg { display: block; overflow: visible; }
+    .ax { font-size: 11px; fill: var(--text-subtlest); }
+    .chart-line { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1s var(--ease) forwards; }
+    .chart-area { opacity: 0; animation: fade .7s ease .35s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes fade { to { opacity: 1; } }
+    .tip { position: absolute; pointer-events: none; background: #2B2A28; color: #fff; border-radius: var(--r); padding: 6px 8px; font-size: 12px; line-height: 16px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+    .tip b { font-size: 14px; }
+    .tip span { display: block; color: #CDBFAE; }
+
+    /* Toggle buttons (button group) */
+    .bgroup { display: inline-flex; border-radius: var(--r); overflow: hidden; }
+    .bgroup button { height: 28px; padding: 0 10px; border: 0; background: var(--neutral); color: var(--text-subtle); font-weight: 500; font-size: 13px; transition: background .1s; }
+    .bgroup button + button { margin-left: 1px; }
+    .bgroup button:hover { background: var(--neutral-hover); }
+    .bgroup button.on { background: var(--brand); color: #fff; }
+
+    /* Progress bars */
+    .bar-row { display: grid; grid-template-columns: 120px 1fr 28px; align-items: center; gap: 12px; padding: 6px 0; }
+    .bar-label { color: var(--text-subtle); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track { height: 6px; background: var(--neutral); border-radius: var(--r); overflow: hidden; }
+    .fill { height: 100%; background: var(--brand); border-radius: var(--r); transform-origin: left; animation: growX .8s var(--ease) both; }
+    .fill.accent { background: var(--accent); }
+    .fill.ok { background: #2A9D8F; }
+    .bar-val { text-align: right; font-weight: 600; font-size: 13px; }
+    @keyframes growX { from { transform: scaleX(0); } }
+
+    /* Activity */
+    .feed { list-style: none; }
+    .feed li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .feed li:last-child { border-bottom: 0; }
+    .feed p { color: var(--text); font-size: 14px; }
+    .feed time { font-size: 12px; color: var(--text-subtlest); }
+
+    /* Board */
+    .board { display: grid; grid-template-columns: repeat(5, minmax(230px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    .col { background: var(--surface-sunken); border-radius: var(--r); display: flex; flex-direction: column; min-height: 460px; transition: background .15s, box-shadow .15s; }
+    .col.over { background: var(--brand-wash); box-shadow: inset 0 0 0 2px var(--brand); }
+    .col-head { display: flex; align-items: center; gap: 6px; padding: 12px 12px 8px; font-size: 12px; font-weight: 600; color: var(--text-subtle); text-transform: uppercase; letter-spacing: .02em; }
+    .col-head .c { font-weight: 500; color: var(--text-subtlest); }
+    .col-body { padding: 0 6px 8px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .issue {
+      background: var(--surface); border-radius: var(--r); padding: 12px; box-shadow: var(--raised); cursor: grab;
+      transition: background .1s, transform .15s, box-shadow .15s; animation: reveal .35s var(--ease) both;
+    }
+    .issue:hover { background: var(--surface-hover); }
+    .issue.dragging { opacity: .5; transform: rotate(2deg); box-shadow: var(--overlay); }
+    .issue h4 { font-size: 14px; font-weight: 400; color: var(--text); line-height: 20px; }
+    .issue .client { font-size: 12px; color: var(--text-subtlest); margin-top: 2px; }
+    .issue-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .issue-key { font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+    .issue-due { font-size: 12px; color: var(--text-subtlest); display: inline-flex; align-items: center; gap: 3px; }
+    .issue-due.late { color: var(--danger); }
+    .col-empty { border: 2px dashed var(--border); border-radius: var(--r); padding: 16px; text-align: center; color: var(--text-subtlest); font-size: 12px; }
+
+    /* Product */
+    .prod { padding: 24px; }
+    .prod-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+    .prod-icon { width: 48px; height: 48px; border-radius: 6px; display: grid; place-items: center; font-weight: 800; font-size: 20px; flex-shrink: 0; }
+    .prod h2 { font-size: 20px; font-weight: 600; letter-spacing: .04em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .prod .sub { color: var(--text-subtle); margin-top: 2px; }
+    .prod-desc { color: var(--text-subtle); line-height: 22px; }
+    .meta { display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .meta div { padding: 12px 0; }
+    .meta span { display: block; font-size: 12px; color: var(--text-subtlest); font-weight: 600; }
+    .meta b { font-weight: 500; }
+    .feat { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+    .feat li { display: flex; gap: 8px; }
+    .feat svg { color: #2A9D8F; flex-shrink: 0; margin-top: 2px; }
+    .quote { margin-top: 20px; padding: 12px 16px; background: var(--surface-sunken); border-left: 3px solid var(--accent); border-radius: 0 3px 3px 0; color: var(--text-subtle); }
+
+    /* Tiles */
+    .tile { padding: 16px; display: flex; flex-direction: column; gap: 8px; text-align: left; transition: box-shadow .15s, border-color .15s; }
+    button.tile { background: var(--surface); }
+    .tile:hover { box-shadow: var(--overlay); border-color: transparent; }
+    .tile.on { box-shadow: 0 0 0 2px var(--brand); border-color: transparent; }
+    .tile-ic { width: 32px; height: 32px; border-radius: var(--r); display: grid; place-items: center; background: var(--brand-wash); color: var(--brand); }
+    .tile h3 { font-size: 14px; font-weight: 600; }
+    .tile p { color: var(--text-subtle); font-size: 13px; line-height: 18px; flex: 1; }
+    .tile-stats { display: flex; gap: 24px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--border); }
+    .tile-stats b { font-size: 20px; font-weight: 600; display: block; line-height: 24px; }
+    .tile-stats span { font-size: 12px; color: var(--text-subtlest); }
+
+    /* Settings */
+    .set-layout { display: grid; grid-template-columns: 200px 1fr; gap: 40px; }
+    .set-nav { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+    .set-nav a { padding: 6px 8px; border-radius: var(--r); color: var(--text-subtle); font-weight: 500; }
+    .set-nav a:hover { background: var(--neutral); text-decoration: none; color: var(--text); }
+    .set-nav a.on { background: var(--brand-wash); color: var(--brand); }
+    .set-sec { padding-bottom: 32px; margin-bottom: 32px; border-bottom: 1px solid var(--border); scroll-margin-top: 16px; }
+    .set-sec h2 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+    .set-sec > p { color: var(--text-subtle); margin-bottom: 20px; }
+    .form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 720px; }
+    .form .full { grid-column: 1 / -1; }
+    .form label { display: block; font-size: 12px; font-weight: 600; color: var(--text-subtle); margin-bottom: 4px; }
+    .form label i { color: var(--danger); font-style: normal; }
+    .form .input, .form .select { width: 100%; height: 40px; }
+    .form textarea { width: 100%; min-height: 80px; padding: 8px; border: 2px solid var(--border-bold); border-radius: var(--r); background: var(--surface-sunken); resize: vertical; line-height: 20px; }
+    .helper { font-size: 12px; color: var(--text-subtlest); margin-top: 4px; }
+    .flag-bar { position: sticky; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-top: 8px; background: #fff; border-radius: var(--r); box-shadow: var(--overlay); max-width: 720px; animation: up .3s var(--ease); }
+    @keyframes up { from { opacity: 0; transform: translateY(12px); } }
+    .flag-bar .grow { flex: 1; }
+    .flag-bar svg { color: #E2B203; }
+
+    /* Drawer & modal */
+    .blanket { position: fixed; inset: 0; background: rgba(45,35,25,.54); z-index: 40; animation: fade .2s ease both; opacity: 0; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: #fff; z-index: 41; display: flex; flex-direction: column; box-shadow: var(--overlay); animation: slide .35s var(--ease); }
+    @keyframes slide { from { transform: translateX(100%); } }
+    .drawer-head { padding: 16px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); }
+    .drawer-head h2 { font-size: 20px; font-weight: 500; line-height: 24px; margin-top: 4px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 24px; }
+    .drawer-foot { padding: 16px 24px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); }
+    .field-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; padding: 8px 0; align-items: center; }
+    .field-row dt { font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+    .lbl { font-size: 12px; font-weight: 600; color: var(--text-subtle); margin: 20px 0 8px; }
+    .desc-box { padding: 12px; background: var(--surface-sunken); border-radius: var(--r); color: var(--text); line-height: 22px; }
+
+    .modal { position: fixed; left: 50%; top: 12vh; transform: translateX(-50%); width: min(600px, calc(100% - 32px)); background: #fff; border-radius: var(--r); z-index: 41; box-shadow: var(--overlay); animation: pop .25s var(--ease); }
+    @keyframes pop { from { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
+    .modal-head { padding: 24px 24px 2px; }
+    .modal-head h2 { font-size: 20px; font-weight: 500; }
+    .modal-body { padding: 16px 24px; }
+    .modal-foot { padding: 16px 24px 24px; display: flex; justify-content: flex-end; gap: 8px; }
+
+    .cmd { top: 10vh; }
+    .cmd-input { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--border); color: var(--text-subtlest); }
+    .cmd-input input { flex: 1; height: 48px; border: 0; outline: none; font-size: 16px; color: var(--text); }
+    .cmd-list { max-height: 360px; overflow-y: auto; padding: 8px 0; }
+    .cmd-group { font-size: 11px; font-weight: 700; color: var(--text-subtlest); text-transform: uppercase; padding: 8px 16px 4px; }
+    .cmd-item { display: flex; align-items: center; gap: 12px; padding: 8px 16px; cursor: pointer; border-left: 2px solid transparent; }
+    .cmd-item.on { background: var(--surface-hover); border-left-color: var(--brand); }
+    .cmd-item svg { color: var(--text-subtle); }
+    .cmd-item .hint { margin-left: auto; color: var(--text-subtlest); font-size: 12px; }
+    .cmd-foot { display: flex; gap: 16px; padding: 8px 16px; border-top: 1px solid var(--border); color: var(--text-subtlest); font-size: 12px; }
+
+    /* Flags (toasts) */
+    .flags { position: fixed; bottom: 24px; left: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 60; }
+    .flag { display: flex; gap: 12px; width: 360px; max-width: calc(100vw - 48px); padding: 16px; background: #fff; border-radius: var(--r); box-shadow: var(--overlay); animation: flagIn .35s var(--ease); }
+    .flag svg { color: #2A9D8F; flex-shrink: 0; }
+    .flag b { display: block; font-weight: 600; }
+    .flag span { color: var(--text-subtle); font-size: 13px; }
+    @keyframes flagIn { from { opacity: 0; transform: translateX(-16px); } }
+
+    /* Skeleton */
+    .sk { background: var(--neutral); border-radius: var(--r); animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .5; } }
+    .empty { padding: 48px 16px; text-align: center; color: var(--text-subtle); }
+    .empty b { display: block; font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+
+    @media (max-width: 1200px) {
+      .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .g-main, .g-2 { grid-template-columns: 1fr; }
+      .tn-links .hide-md { display: none; }
+    }
+    @media (max-width: 900px) {
+      .tn-links { display: none; }
+      .side { position: fixed; top: var(--top-h); bottom: 0; left: 0; z-index: 30; transform: translateX(-100%); transition: transform .3s var(--ease); width: var(--side-w) !important; }
+      .side.mobile-open { transform: none; box-shadow: var(--overlay); }
+      .side .side-inner { opacity: 1 !important; pointer-events: auto !important; }
+      .side-collapse { display: none; }
+      .page { padding: 20px 16px 48px; }
+      .tn-search { width: 32px; padding: 0; justify-content: center; border: 0; }
+      .tn-search .tn-label, .tn-search .kbd { display: none; }
+      .set-layout { grid-template-columns: 1fr; }
+      .set-nav { display: none; }
+      .form, .feat { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 901px) { .mobile-only { display: none !important; } }
+    @media (max-width: 520px) {
+      .g-4 { grid-template-columns: 1fr; }
+      .tf .input { width: 100%; }
+      .btn-create .tn-label { display: none; }
+      .meta { grid-template-columns: 1fr; }
+    }
+    /* =====================================================
+       Polish layer — consistent type, shape & elevation
+       ===================================================== */
+    body { background: #FBF7F0; letter-spacing: -.003em; }
+    .content { background: #FBF7F0; }
+
+    /* Type scale: 12 / 13 / 14 / 15 / 20 / 24 / 30 */
+    .ph h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; }
+    .ph p { font-size: 14px; line-height: 22px; }
+    .box-head h2, .h-section { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+    .lbl, .side-heading, .stat-label, thead th, .field-row dt { letter-spacing: .01em; }
+
+    /* Surfaces */
+    .box { border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
+    .box-head { padding: 14px 18px; }
+    .box-body { padding: 18px; }
+
+    /* Buttons — 32px base, 6px radius, 600 weight, icon gap 6 */
+    .btn { height: 32px; padding: 0 14px; gap: 6px; font-weight: 600; border-radius: var(--r); transition: background .12s, box-shadow .12s, transform .08s, color .12s; }
+    .btn svg { margin-left: -2px; flex-shrink: 0; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 1px 2px rgba(45,35,25,.3); }
+    .btn-sm { height: 26px; padding: 0 10px; font-size: 13px; }
+    .btn-lg { height: 40px; padding: 0 18px; }
+    .btn-light { background: #fff; color: var(--brand); box-shadow: var(--shadow-card); }
+    .btn-light:hover { background: #fff; color: var(--brand); box-shadow: var(--shadow-hover); }
+    .btn-ghost-dark { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+    .btn-ghost-dark:hover { background: rgba(255,255,255,.14); color: #fff; }
+    .btn-warning { box-shadow: inset 0 -1px 0 rgba(0,0,0,.12); }
+    .tn-icon { width: 34px; height: 34px; border-radius: var(--r); }
+    .bgroup { border-radius: var(--r); padding: 2px; background: var(--neutral); gap: 2px; }
+    .bgroup button { height: 26px; border-radius: 4px; background: none; margin: 0 !important; }
+    .bgroup button:hover { background: rgba(255,255,255,.6); }
+    .bgroup button.on { background: #fff; color: var(--brand); box-shadow: 0 1px 2px rgba(45,35,25,.15); }
+
+    /* Inputs — 1px border + focus ring */
+    .input, .select, .form textarea { border: 1px solid rgba(45,35,25,.18); background-color: #fff; border-radius: var(--r); }
+    .input:hover, .select:hover, .form textarea:hover { background-color: #fff; border-color: rgba(45,35,25,.32); }
+    .input:focus, .select:focus, .form textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(38,70,83,.12); }
+
+    /* Small shapes */
+    .lz { border-radius: var(--r-xs); padding: 1px 6px; }
+    .tag { border-radius: var(--r-xs); height: 22px; padding: 0 8px; gap: 5px; font-weight: 500; }
+    .tag svg { color: var(--text-subtlest); }
+    .kbd { border-radius: var(--r-xs); }
+    .badge-dot { border-radius: 8px; }
+
+    /* Sidebar */
+    .side-item { height: 36px; border-radius: var(--r); gap: 10px; margin-bottom: 2px; }
+    .side-item.on { font-weight: 600; }
+    .side-item.on svg { color: var(--brand); }
+    .ws-avatar { border-radius: var(--r); box-shadow: 0 2px 6px rgba(38,70,83,.25); }
+    .help-card { margin: 12px; padding: 14px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--shadow-card); }
+    .help-card svg.art { display: block; margin: -4px auto 8px; }
+    .help-card b { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
+    .help-card p { font-size: 12px; line-height: 16px; color: var(--text-subtlest); margin: 2px 0 10px; }
+    .help-card .btn { width: 100%; }
+
+    /* Banner */
+    .banner {
+      position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px;
+      padding: 28px 32px; border-radius: var(--r-xl); background: #1D3640; color: #fff; margin-bottom: 24px;
+      animation: reveal .5s var(--ease) both;
+    }
+    .banner::after { /* retro sunset stripes */
+      content: ""; position: absolute; right: -60px; bottom: -60px; width: 260px; height: 260px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, transparent 0 38%, #E76F51 38% 46%, transparent 46% 52%, #F4A261 52% 60%, transparent 60% 66%, #E9C46A 66% 74%, transparent 74%);
+      opacity: .22;
+    }
+    .banner::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 18px 18px; mask-image: linear-gradient(90deg, transparent 30%, #000); -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000); pointer-events: none; }
+    .banner > * { position: relative; }
+    .banner .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .banner h2 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; }
+    .banner p { color: #D4E1E4; margin: 6px 0 20px; max-width: 520px; line-height: 22px; }
+    .banner p b { color: #fff; font-weight: 600; }
+    .banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .banner-art { width: 320px; height: auto; display: block; margin: -12px -8px -16px 0; }
+    .float-a { animation: float 5s ease-in-out infinite; }
+    .float-b { animation: float 6s ease-in-out .8s infinite; }
+    @keyframes float { 50% { transform: translateY(-5px); } }
+
+    /* Stat cards */
+    .stat { padding: 18px; gap: 0; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .stat-ic { width: 40px; height: 40px; border-radius: var(--r-lg); display: grid; place-items: center; flex-shrink: 0; }
+    .stat-value { font-size: 30px; line-height: 36px; letter-spacing: -.025em; margin-top: 14px; }
+    .stat-note { margin-top: 2px; }
+    .ic-navy { background: var(--brand); color: var(--accent); }
+    .ic-orange { background: #FDEBDD; color: #B85F1E; }
+    .ic-blue { background: #DDF3EF; color: #1E6F65; }
+    .ic-green { background: #FCE6DF; color: #B2452C; }
+
+    /* Tables in cards */
+    .table-card { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+    .table-card thead th { background: var(--surface-sunken); border-bottom: 1px solid var(--border); padding: 10px 14px; }
+    .table-card tbody td { padding: 10px 14px; }
+    .table-card tbody tr:last-child td { border-bottom: 0; }
+    .av-sq { border-radius: var(--r); }
+    .av-lg.av-sq { width: 34px; height: 34px; }
+
+    /* Activity feed */
+    .feed-card { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: 4px 16px; }
+    .feed-av { position: relative; flex-shrink: 0; height: 32px; }
+    .feed-av .fb { position: absolute; right: -5px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+    .feed li { padding: 12px 0; align-items: flex-start; }
+
+    /* Board */
+    .col { border-radius: var(--r-lg); }
+    .col-head { padding: 14px 12px 10px; }
+    .col-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .issue { border-radius: var(--r); box-shadow: var(--shadow-card); }
+    .issue:hover { background: #fff; box-shadow: var(--shadow-hover); }
+    .col-empty { border-radius: var(--r); }
+
+    /* Products */
+    .prod { padding: 0; overflow: hidden; }
+    .prod-art { height: 188px; background: linear-gradient(180deg, #F6EFE3, #F0E7D8); border-bottom: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; }
+    .prod-art svg { width: 100%; height: 100%; display: block; }
+    .prod-inner { padding: 22px 24px 24px; }
+    .prod-icon { border-radius: var(--r-lg); width: 44px; height: 44px; margin-top: -44px; box-shadow: 0 0 0 4px #fff, 0 4px 10px rgba(45,35,25,.18); }
+    .quote { border-radius: 0 var(--r) var(--r) 0; }
+    .meta { border-radius: 0; }
+
+    /* Tiles */
+    .tile { padding: 20px; gap: 10px; }
+    .tile-ic { width: 44px; height: 44px; border-radius: var(--r-lg); margin-bottom: 4px; }
+    .tile h3 { font-size: 15px; letter-spacing: -.01em; }
+    .tile:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+    .tile { transition: box-shadow .2s, transform .2s var(--ease); }
+    .tile.on { box-shadow: 0 0 0 2px var(--brand), var(--shadow-hover); }
+
+    /* Overlays */
+    .modal { border-radius: var(--r-lg); overflow: hidden; }
+    .flag { border-radius: var(--r-lg); }
+    .drawer-hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-lg); background: var(--surface-sunken); margin-bottom: 8px; }
+    .drawer-hero b { display: block; font-weight: 600; }
+    .drawer-hero span { font-size: 12px; color: var(--text-subtlest); }
+    .field-row dt { display: flex; align-items: center; gap: 8px; }
+    .field-row dt svg { color: var(--text-subtlest); }
+    .desc-box { border-radius: var(--r-lg); }
+    .empty svg { display: block; margin: 0 auto 14px; }
+
+    .sk { border-radius: var(--r-lg); }
+
+    /* Top bar controls — one 32px row, aligned on a single baseline */
+    .topnav { gap: 4px; padding: 0 16px 0 12px; background: #FFFDF8; border-bottom: 0; box-shadow: 0 1px 0 var(--border); }
+    .topnav::after { /* retro stripe */
+      content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; pointer-events: none;
+      background: linear-gradient(90deg, #264653 0 25%, #2A9D8F 25% 50%, #E9C46A 50% 75%, #F4A261 75% 87.5%, #E76F51 87.5% 100%);
+    }
+    .layout { padding-top: 4px; }
+    .topnav > * { flex-shrink: 0; }
+    .tn-links { height: 100%; margin-right: 8px; flex-shrink: 1; min-width: 0; overflow: hidden; }
+    .tn-icon { width: 32px; height: 32px; }
+
+    /* Create — icon and label share one 20px line box so they centre exactly */
+    .tn-create {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 32px; padding: 0 14px 0 10px; margin: 0; border: 0; border-radius: var(--r);
+      background: var(--brand); color: #fff; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 1px rgba(45,35,25,.25);
+      transition: background .12s, transform .08s;
+    }
+    .tn-create:hover { background: var(--brand-hover); }
+    .tn-create:active { background: var(--brand-pressed); transform: translateY(1px); }
+    .tn-create svg { display: block; width: 16px; height: 16px; }
+    .tn-create .tn-label { display: block; line-height: 20px; }
+
+    /* Search — looks like an input: [icon][label ........][Ctrl K] */
+    .tn-right { gap: 4px; }
+    .tn-search {
+      display: grid; grid-template-columns: 16px 1fr auto; align-items: center; column-gap: 8px;
+      box-sizing: border-box; height: 32px; width: 240px; padding: 0 6px 0 10px; margin: 0 8px 0 0;
+      border: 1px solid rgba(45,35,25,.22); border-radius: var(--r); background: #fff;
+      color: var(--text-subtlest); font-size: 14px; font-weight: 400; line-height: 20px; text-align: left; white-space: nowrap;
+      transition: border-color .12s, box-shadow .12s;
+    }
+    .tn-search:hover { background: #fff; border-color: rgba(45,35,25,.4); }
+    .tn-search:focus-visible { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(38,70,83,.18); }
+    .tn-search-ic { display: block; width: 16px; height: 16px; }
+    .tn-search .tn-label { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 20px; }
+    .tn-search .kbd { display: inline-flex; align-items: center; height: 20px; margin: 0; padding: 0 6px; line-height: 1; background: var(--surface-sunken); }
+
+    /* About page */
+    .about-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 32px; align-items: center; padding: 32px; margin-bottom: 20px; border-radius: var(--r-xl); background: #FBF3DD; box-shadow: var(--shadow-card); }
+    .about-hero .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #B85F1E; margin-bottom: 8px; }
+    .about-hero h2 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; color: var(--brand); margin-bottom: 12px; }
+    .about-hero p { color: var(--text-subtle); line-height: 24px; max-width: 680px; }
+    .about-stripes { display: flex; flex-direction: column; gap: 8px; transform: rotate(-12deg); }
+    .about-stripes span { height: 18px; border-radius: 9px; }
+    .about-stripes span:nth-child(1) { background: #264653; width: 100%; }
+    .about-stripes span:nth-child(2) { background: #2A9D8F; width: 88%; }
+    .about-stripes span:nth-child(3) { background: #E9C46A; width: 76%; }
+    .about-stripes span:nth-child(4) { background: #F4A261; width: 64%; }
+    .about-stripes span:nth-child(5) { background: #E76F51; width: 52%; }
+    .mv { display: flex; gap: 16px; align-items: flex-start; padding: 20px; }
+    .mv p { color: var(--text); line-height: 22px; }
+    .why-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .process { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; position: relative; }
+    .process::before { content: ""; position: absolute; left: 16px; right: 16px; top: 15px; height: 2px; background: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 12px); }
+    .process li { position: relative; }
+    .process .step { position: relative; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; box-shadow: 0 0 0 4px var(--surface-sunken); margin-bottom: 12px; }
+    .process b { display: block; font-weight: 600; margin-bottom: 4px; }
+    .process p { color: var(--text-subtle); font-size: 13px; line-height: 19px; }
+    @media (max-width: 1200px) { .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .process { grid-template-columns: repeat(2, minmax(0, 1fr)); } .process::before { display: none; } }
+    @media (max-width: 700px) { .about-hero { grid-template-columns: 1fr; padding: 22px; } .about-stripes { display: none; } .why-grid, .process { grid-template-columns: 1fr; } }
+
+    @media (max-width: 1100px) { .tn-search { width: 190px; } }
+    @media (max-width: 900px) {
+      .tn-create { width: 32px; padding: 0; margin-left: auto; }
+      .tn-create .tn-label { display: none; }
+      .tn-right { margin-left: 4px; }
+      .tn-search { display: grid; grid-template-columns: 16px; justify-content: center; width: 32px; padding: 0; margin: 0; border: 0; background: none; }
+      .tn-search:hover { background: var(--neutral); }
+      .tn-search .tn-label, .tn-search .kbd { display: none; }
+    }
+    @media (max-width: 420px) { .tn-right [aria-label="Help"], .tn-right [aria-label="Settings"] { display: none; } }
+
+    @media (max-width: 900px) {
+      .banner { grid-template-columns: 1fr; padding: 22px; }
+      .banner-art { display: none; }
+      .help-card { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
+    }
+
+    /* ================= Logo ================= */
+    .tn-logo { gap: 10px; padding: 0 10px 0 6px; margin-right: 24px; height: 40px; }
+    .tn-word { font-size: 16px; font-weight: 800; letter-spacing: .1em; color: #1B3540; line-height: 1; }
+
+    /* ================= Top nav spacing ================= */
+    .tn-links { gap: 8px; margin-right: 24px; }
+    .tn-link { padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--text-subtle); }
+    .tn-link > span { padding: 6px 8px; }
+    .tn-link.on { color: var(--brand); }
+    .tn-link.on::after { left: 12px; right: 12px; }
+    .tn-right { gap: 6px; margin-left: auto; }
+    .tn-search { margin-right: 10px; }
+
+    /* ================= Typography system =================
+       Headings = bold, body = regular, small labels = semibold caps. Everything left-aligned. */
+    h1, h2, h3, h4 { font-weight: 700; text-align: left; letter-spacing: -.01em; }
+    .ph h1 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+    .ph p { font-size: 14px; line-height: 22px; font-weight: 400; color: var(--text-subtle); margin-top: 6px; }
+    .box-head h2, .h-section { font-size: 16px; line-height: 22px; font-weight: 700; }
+    .banner h2 { font-weight: 700; color: #fff; }
+    .about-hero h2 { font-weight: 700; }
+    .prod h2, .set-sec h2, .drawer-head h2, .modal-head h2 { font-size: 20px; line-height: 26px; font-weight: 700; }
+    .tile h3 { font-size: 15px; line-height: 20px; font-weight: 700; }
+    p { font-weight: 400; line-height: 22px; text-align: left; }
+    .mv p, .about-hero p { line-height: 24px; }
+    .process b, .drawer-hero b, .flag b, .help-card b { font-weight: 700; }
+    .process p, .tile p { line-height: 20px; }
+    .stat-label, thead th, .col-head, .side-heading, .field-row dt, .form label, .meta span { font-weight: 600; }
+    .stat-value { font-weight: 700; }
+    .side-item { font-weight: 500; }
+    .side-item.on { font-weight: 700; }
+    td { font-weight: 400; }
+
+    /* ================= Profile menu ================= */
+    .pm { position: relative; margin-left: 4px; }
+    .pm-trigger { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; padding: 0; }
+    .pm-trigger:hover .pm-av, .pm-trigger.on .pm-av { box-shadow: 0 0 0 3px rgba(42,157,143,.35); }
+    .pm-av { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #264653; color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; transition: box-shadow .15s; }
+    .pm-av-lg { width: 44px; height: 44px; font-size: 15px; flex-shrink: 0; }
+    .pm-online { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #2A9D8F; box-shadow: 0 0 0 2px #fff; }
+    .pm-menu {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 280px; z-index: 60; padding: 8px;
+      background: #fff; border-radius: var(--r-lg); box-shadow: 0 0 0 1px rgba(45,35,25,.08), 0 18px 40px -10px rgba(45,35,25,.3);
+      animation: pmIn .18s var(--ease) both; transform-origin: top right;
+    }
+    @keyframes pmIn { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+    .pm-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
+    .pm-id { min-width: 0; display: flex; flex-direction: column; }
+    .pm-id b { font-size: 15px; font-weight: 700; color: var(--text); line-height: 20px; }
+    .pm-id span { font-size: 13px; font-weight: 400; color: var(--text-subtle); line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pm-id .pm-role { display: inline-block; align-self: flex-start; margin-top: 4px; padding: 0 6px; border-radius: var(--r-xs); background: #DDF3EF; color: #1E6F65; font-size: 11px; font-weight: 700; line-height: 18px; }
+    .pm-details { margin: 0 4px 4px; padding: 8px 10px; border-radius: var(--r); background: var(--surface-sunken); }
+    .pm-details div { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; line-height: 22px; }
+    .pm-details dt { color: var(--text-subtlest); font-weight: 600; }
+    .pm-details dd { color: var(--text); font-weight: 400; text-align: right; }
+    .pm-sep { height: 1px; background: var(--border); margin: 6px 4px; }
+    .pm-item { width: 100%; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--r); background: none; color: var(--text); font-size: 14px; font-weight: 500; text-align: left; }
+    .pm-item svg { color: var(--text-subtle); flex-shrink: 0; }
+    .pm-item:hover { background: var(--neutral); }
+    .pm-logout { color: #B2452C; font-weight: 600; }
+    .pm-logout svg { color: #B2452C; }
+    .pm-logout:hover { background: #FCE6DF; }
+    .pm-logout:disabled { opacity: .7; cursor: wait; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    // Front-end guard only (demo). Real protection needs a backend such as Supabase.
+    window.SESSION = (() => {
+      try { return JSON.parse(sessionStorage.getItem("nalimat.session") || localStorage.getItem("nalimat.session")); } catch { return null; }
+    })();
+    if (!window.SESSION || window.SESSION.role !== "admin") {
+      location.replace(window.SESSION && window.SESSION.role === "client" ? "client.html" : "login.html");
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="react">
+  const { useState, useEffect, useRef, useMemo, useCallback, createContext, useContext, useLayoutEffect } = React;
+
+  /* ================= Icons ================= */
+  const P = {
+    grid: <><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/></>,
+    overview: <><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></>,
+    inbox: <><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></>,
+    board: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></>,
+    box: <><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></>,
+    layers: <><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></>,
+    users: <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,
+    search: <><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></>,
+    bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></>,
+    help: <><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></>,
+    menu: <path d="M4 6h16M4 12h16M4 18h16"/>,
+    chevR: <path d="M9 18l6-6-6-6"/>,
+    chevL: <path d="M15 18l-6-6 6-6"/>,
+    chevD: <path d="M6 9l6 6 6-6"/>,
+    plus: <path d="M12 5v14M5 12h14"/>,
+    download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></>,
+    x: <path d="M18 6L6 18M6 6l12 12"/>,
+    check: <path d="M20 6L9 17l-5-5"/>,
+    checkCircle: <><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#fff"/></>,
+    warn: <><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="currentColor" stroke="none"/><path d="M12 9v4M12 17h.01" stroke="#2B2A28"/></>,
+    logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>,
+    globe: <><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></>,
+    phone: <><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></>,
+    monitor: <><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></>,
+    pen: <><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></>,
+    store: <><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></>,
+    briefcase: <><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></>,
+    trend: <><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></>,
+    school: <><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></>,
+    calendar: <><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></>,
+    arrowDown: <path d="M12 5v14M19 12l-7 7-7-7"/>,
+    arrowUp: <path d="M12 19V5M5 12l7-7 7 7"/>,
+  };
+  const Icon = ({ n, s = 16, w = 2, ...r }) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...r}>{P[n]}</svg>
+  );
+  Object.assign(P, {
+    clock: <><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></>,
+    mail: <><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></>,
+    user: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+    building: <><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></>,
+    tag: <><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></>,
+    wallet: <><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></>,
+    sparkle: <path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/>,
+    book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
+  });
+  const SVC_TONE = ["ic-navy", "ic-orange", "ic-blue", "ic-green"];
+  const STAGE_DOT = ["#A39A90", "#E76F51", "#E9C46A", "#F4A261", "#2A9D8F"];
+
+  /* ================= Illustrations (inline SVG, brand palette) ================= */
+  const WelcomeArt = () => (
+    <svg className="banner-art" viewBox="0 0 320 190" aria-hidden="true">
+      <circle cx="250" cy="52" r="70" fill="#E9C46A" opacity=".10" />
+      <circle cx="70" cy="170" r="46" fill="#fff" opacity=".04" />
+      {/* monitor */}
+      <rect x="82" y="26" width="176" height="118" rx="12" fill="#fff" />
+      <path d="M82 38a12 12 0 0 1 12-12h152a12 12 0 0 1 12 12v8H82z" fill="#E3EEF0" />
+      <circle cx="96" cy="36" r="3" fill="#E9C46A" /><circle cx="106" cy="36" r="3" fill="#D9CFC1" /><circle cx="116" cy="36" r="3" fill="#D9CFC1" />
+      <rect x="96" y="58" width="56" height="6" rx="3" fill="#264653" opacity=".85" />
+      <rect x="96" y="70" width="36" height="4" rx="2" fill="#D9CFC1" />
+      {[18, 30, 24, 40, 34, 52].map((h, i) => <rect key={i} x={98 + i * 14} y={130 - h} width="8" height={h} rx="2" fill={i === 5 ? "#E9C46A" : "#264653"} opacity={i === 5 ? 1 : .18 + i * .1} />)}
+      <path d="M188 118 C200 108, 208 112, 216 98 S236 84, 244 72" fill="none" stroke="#E9C46A" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="244" cy="72" r="4" fill="#E9C46A" stroke="#fff" strokeWidth="2" />
+      <rect x="160" y="144" width="20" height="14" fill="#D9CFC1" opacity=".5" />
+      <rect x="136" y="157" width="68" height="6" rx="3" fill="#D9CFC1" opacity=".5" />
+      {/* floating enquiry card */}
+      <g className="float-a">
+        <rect x="24" y="74" width="92" height="50" rx="10" fill="#fff" />
+        <rect x="24" y="74" width="92" height="50" rx="10" fill="none" stroke="#264653" strokeOpacity=".08" />
+        <circle cx="42" cy="92" r="9" fill="#E9C46A" />
+        <path d="M38 92h8M42 88v8" stroke="#264653" strokeWidth="2" strokeLinecap="round" />
+        <rect x="56" y="86" width="46" height="5" rx="2.5" fill="#264653" opacity=".8" />
+        <rect x="56" y="95" width="30" height="4" rx="2" fill="#D9CFC1" />
+        <rect x="34" y="108" width="34" height="8" rx="4" fill="#E3EEF0" />
+        <rect x="72" y="108" width="24" height="8" rx="4" fill="#E3EEF0" />
+      </g>
+      {/* floating check badge */}
+      <g className="float-b">
+        <circle cx="270" cy="128" r="20" fill="#fff" />
+        <circle cx="270" cy="128" r="14" fill="#2A9D8F" />
+        <path d="M263 128l5 5 9-10" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </svg>
+  );
+
+  const InvoiceArt = () => (
+    <svg viewBox="0 0 480 188" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <circle cx="380" cy="40" r="60" fill="#E9C46A" opacity=".10" />
+      <circle cx="90" cy="170" r="50" fill="#264653" opacity=".04" />
+      {/* back sheet: quotation */}
+      <g transform="rotate(-6 200 100)">
+        <rect x="132" y="34" width="150" height="170" rx="8" fill="#fff" opacity=".7" stroke="#264653" strokeOpacity=".08" />
+        <rect x="148" y="52" width="60" height="7" rx="3.5" fill="#D9CFC1" />
+      </g>
+      {/* front sheet: invoice */}
+      <rect x="180" y="22" width="170" height="190" rx="8" fill="#fff" stroke="#264653" strokeOpacity=".1" />
+      <rect x="180" y="22" width="170" height="34" rx="8" fill="#264653" />
+      <rect x="180" y="46" width="170" height="10" fill="#264653" />
+      <rect x="194" y="34" width="12" height="12" rx="3" fill="#E9C46A" />
+      <text x="212" y="44" fill="#fff" fontSize="10" fontWeight="700" letterSpacing="1.5" fontFamily="Segoe UI, sans-serif">INVOICE</text>
+      <rect x="296" y="36" width="40" height="8" rx="4" fill="#fff" opacity=".25" />
+      <rect x="194" y="68" width="54" height="5" rx="2.5" fill="#264653" opacity=".75" />
+      <rect x="194" y="77" width="38" height="4" rx="2" fill="#D9CFC1" />
+      <rect x="290" y="68" width="46" height="5" rx="2.5" fill="#D9CFC1" />
+      <rect x="194" y="94" width="142" height="12" rx="3" fill="#EFE9E0" />
+      {[112, 124, 136].map(y => <g key={y}><rect x="198" y={y} width="70" height="4" rx="2" fill="#D9CFC1" /><rect x="306" y={y} width="28" height="4" rx="2" fill="#D9CFC1" /></g>)}
+      <line x1="194" y1="150" x2="336" y2="150" stroke="#264653" strokeOpacity=".1" />
+      <rect x="258" y="158" width="30" height="5" rx="2.5" fill="#D9CFC1" />
+      <rect x="296" y="156" width="40" height="9" rx="3" fill="#E9C46A" />
+      {/* stamp */}
+      <g className="float-a">
+        <circle cx="370" cy="150" r="24" fill="#fff" stroke="#2A9D8F" strokeWidth="2" strokeDasharray="4 3" />
+        <text x="370" y="154" textAnchor="middle" fill="#2A9D8F" fontSize="10" fontWeight="800" letterSpacing="1" fontFamily="Segoe UI, sans-serif">PAID</text>
+      </g>
+      <g className="float-b">
+        <rect x="96" y="70" width="64" height="36" rx="8" fill="#fff" stroke="#264653" strokeOpacity=".08" />
+        <text x="108" y="86" fill="#7D756C" fontSize="8" fontFamily="Segoe UI, sans-serif">Total</text>
+        <text x="108" y="99" fill="#264653" fontSize="11" fontWeight="700" fontFamily="Segoe UI, sans-serif">₹48,500</text>
+      </g>
+    </svg>
+  );
+
+  const StudentArt = () => (
+    <svg viewBox="0 0 480 188" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <circle cx="100" cy="40" r="56" fill="#264653" opacity=".05" />
+      <circle cx="400" cy="160" r="60" fill="#E9C46A" opacity=".10" />
+      <rect x="130" y="24" width="220" height="150" rx="10" fill="#fff" stroke="#264653" strokeOpacity=".1" />
+      <rect x="130" y="24" width="56" height="150" rx="10" fill="#264653" />
+      <rect x="176" y="24" width="10" height="150" fill="#264653" />
+      {[44, 64, 84, 104].map((y, i) => <rect key={y} x="144" y={y} width="28" height="6" rx="3" fill={i === 1 ? "#E9C46A" : "#fff"} opacity={i === 1 ? 1 : .25} />)}
+      <circle cx="214" cy="52" r="12" fill="#E9C46A" />
+      <path d="M214 46l7 3.5-7 3.5-7-3.5z" fill="#264653" /><path d="M209 51v3c3 2 7 2 10 0v-3" fill="none" stroke="#264653" strokeWidth="1.5" />
+      <rect x="234" y="46" width="60" height="5" rx="2.5" fill="#264653" opacity=".8" />
+      <rect x="234" y="55" width="40" height="4" rx="2" fill="#D9CFC1" />
+      <text x="202" y="88" fill="#7D756C" fontSize="8" fontFamily="Segoe UI, sans-serif">Attendance</text>
+      {[30, 42, 36, 48, 44, 52, 40].map((h, i) => <rect key={i} x={202 + i * 13} y={150 - h} width="8" height={h} rx="2" fill={i === 5 ? "#E9C46A" : "#264653"} opacity={i === 5 ? 1 : .2 + i * .06} />)}
+      <circle cx="318" cy="124" r="20" fill="none" stroke="#EFE9E0" strokeWidth="7" />
+      <circle cx="318" cy="124" r="20" fill="none" stroke="#2A9D8F" strokeWidth="7" strokeDasharray="110 126" strokeLinecap="round" transform="rotate(-90 318 124)" />
+      <text x="318" y="128" textAnchor="middle" fill="#264653" fontSize="10" fontWeight="700" fontFamily="Segoe UI, sans-serif">88%</text>
+      <g className="float-a">
+        <rect x="64" y="96" width="84" height="40" rx="8" fill="#fff" stroke="#264653" strokeOpacity=".08" />
+        <circle cx="82" cy="116" r="8" fill="#E3EEF0" /><path d="M78 116l3 3 5-6" fill="none" stroke="#1D3640" strokeWidth="1.8" strokeLinecap="round" />
+        <rect x="96" y="110" width="40" height="4" rx="2" fill="#264653" opacity=".7" /><rect x="96" y="118" width="26" height="4" rx="2" fill="#D9CFC1" />
+      </g>
+      <g className="float-b">
+        <rect x="350" y="40" width="72" height="34" rx="8" fill="#fff" stroke="#264653" strokeOpacity=".08" />
+        <circle cx="366" cy="57" r="7" fill="#E9C46A" /><rect x="378" y="52" width="32" height="4" rx="2" fill="#264653" opacity=".7" /><rect x="378" y="60" width="22" height="4" rx="2" fill="#D9CFC1" />
+      </g>
+    </svg>
+  );
+
+  const EmptyArt = () => (
+    <svg width="120" height="88" viewBox="0 0 120 88" aria-hidden="true">
+      <ellipse cx="60" cy="80" rx="40" ry="5" fill="#264653" opacity=".06" />
+      <rect x="22" y="18" width="62" height="54" rx="8" fill="#fff" stroke="#264653" strokeOpacity=".15" />
+      <rect x="32" y="30" width="34" height="5" rx="2.5" fill="#D9CFC1" />
+      <rect x="32" y="40" width="42" height="4" rx="2" fill="#E3EEF0" />
+      <rect x="32" y="48" width="26" height="4" rx="2" fill="#E3EEF0" />
+      <circle cx="80" cy="50" r="15" fill="#fff" stroke="#264653" strokeWidth="3" />
+      <path d="M91 61l9 9" stroke="#264653" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="80" cy="50" r="6" fill="#E9C46A" opacity=".35" />
+    </svg>
+  );
+
+  const HelpArt = () => (
+    <svg className="art" width="96" height="56" viewBox="0 0 96 56" aria-hidden="true">
+      <circle cx="48" cy="30" r="24" fill="#FBF3DD" />
+      <rect x="30" y="16" width="36" height="26" rx="5" fill="#264653" />
+      <rect x="36" y="23" width="18" height="3" rx="1.5" fill="#fff" opacity=".8" />
+      <rect x="36" y="29" width="12" height="3" rx="1.5" fill="#fff" opacity=".4" />
+      <path d="M38 42l-4 6 10-6" fill="#264653" />
+      <circle cx="68" cy="16" r="7" fill="#E9C46A" />
+      <path d="M66 14.5a2 2 0 1 1 2.5 2c-.5.3-.5.6-.5 1M68 20h.01" stroke="#264653" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+
+  /* ================= Data (sample) ================= */
+  const SERVICES = [
+    { key: "web", name: "Website Development", short: "Website", icon: "globe", desc: "Professional, responsive websites for businesses, shops, startups and brands to establish their digital presence." },
+    { key: "app", name: "Mobile Applications", short: "Mobile app", icon: "phone", desc: "User-friendly mobile applications designed to streamline operations, improve accessibility and connect customers." },
+    { key: "sw",  name: "Business Software", short: "Software", icon: "monitor", desc: "Digital tools for billing, management, monitoring, tracking and business workflows." },
+    { key: "ux",  name: "UI/UX & Product Design", short: "UI/UX", icon: "pen", desc: "Simple, intuitive and thoughtfully designed digital experiences for websites, apps and software." },
+  ];
+  const SEGMENTS = [
+    { name: "Retail Shops & Stores", icon: "store", desc: "Billing tools, websites, digital catalogues and practical business solutions." },
+    { name: "Small Businesses", icon: "briefcase", desc: "Custom websites, applications and digital tools to improve daily operations." },
+    { name: "Growing Companies", icon: "trend", desc: "Digital platforms, management tools and custom software to support growth." },
+    { name: "Schools & Institutions", icon: "school", desc: "Student monitoring, digital management and education technology." },
+  ];
+  const STAGES = ["Understand", "Design", "Develop", "Launch", "Grow"];
+  const STATUS = {
+    new: { label: "New", cls: "lz-new" },
+    discuss: { label: "In discussion", cls: "lz-discuss" },
+    won: { label: "Converted", cls: "lz-won" },
+    closed: { label: "Closed", cls: "lz-closed" },
+  };
+
+  const SEED_ENQ = [
+    { id: "ENQ-1042", name: "Arun Kumar", email: "arun@sritextiles.in", org: "Sri Textiles", seg: 0, svc: 0, date: "2026-11-26", status: "new", budget: "₹40k – ₹75k", desc: "We run a saree showroom and want a website with a digital catalogue so customers can browse collections before visiting." },
+    { id: "ENQ-1041", name: "Priya Raman", email: "priya@greenvalley.edu", org: "Green Valley School", seg: 3, svc: 2, date: "2026-11-25", status: "new", budget: "To be discussed", desc: "Looking for a student monitoring system — attendance, progress reports and parent communication. Interested in Studata." },
+    { id: "ENQ-1040", name: "Karthik Subramani", email: "karthik@quickfix.co", org: "QuickFix Services", seg: 1, svc: 1, date: "2026-11-24", status: "discuss", budget: "₹1.5L – ₹2.5L", desc: "Mobile app for customers to book home repair services and track technician arrival." },
+    { id: "ENQ-1039", name: "Divya Mohan", email: "divya@freshmart.in", org: "FreshMart", seg: 0, svc: 2, date: "2026-11-22", status: "discuss", budget: "₹60k – ₹1L", desc: "Billing and invoicing across three grocery outlets with GST invoices. Evaluating Invoicy." },
+    { id: "ENQ-1038", name: "Rahul Venkatesh", email: "rahul@buildright.com", org: "BuildRight Constructions", seg: 2, svc: 2, date: "2026-11-20", status: "won", budget: "₹3L+", desc: "Project tracking dashboard for site managers with daily progress logs." },
+    { id: "ENQ-1037", name: "Meena Lakshmi", email: "meena@bloomstudio.in", org: "Bloom Studio", seg: 1, svc: 3, date: "2026-11-18", status: "won", budget: "₹50k – ₹80k", desc: "UI/UX redesign of our existing appointment booking app." },
+    { id: "ENQ-1036", name: "Suresh Babu", email: "suresh@kaveriagro.com", org: "Kaveri Agro Exports", seg: 2, svc: 0, date: "2026-11-15", status: "closed", budget: "Under ₹25k", desc: "Corporate website. Closed — scope and budget mismatch." },
+    { id: "ENQ-1035", name: "Anitha Joseph", email: "anitha@stjosephs.edu", org: "St. Joseph's Academy", seg: 3, svc: 0, date: "2026-11-12", status: "discuss", budget: "₹50k – ₹90k", desc: "School website with admissions enquiry form and events calendar." },
+    { id: "ENQ-1034", name: "Vignesh Ravi", email: "vignesh@spiceroute.in", org: "Spice Route Restaurant", seg: 1, svc: 0, date: "2026-11-10", status: "won", budget: "₹35k – ₹50k", desc: "Restaurant website with online menu and table reservation." },
+    { id: "ENQ-1033", name: "Lakshmi Narayanan", email: "lakshmi@techpulse.io", org: "TechPulse", seg: 2, svc: 1, date: "2026-11-06", status: "new", budget: "₹2L – ₹4L", desc: "MVP mobile app for a fitness startup — workouts, progress tracking and subscriptions." },
+    { id: "ENQ-1032", name: "Farhan Ali", email: "farhan@urbanthreads.in", org: "Urban Threads", seg: 0, svc: 0, date: "2026-11-03", status: "closed", budget: "₹30k – ₹45k", desc: "E-commerce storefront. Client paused the project." },
+    { id: "ENQ-1031", name: "Revathi K", email: "revathi@carepluspharma.in", org: "CarePlus Pharmacy", seg: 0, svc: 2, date: "2026-10-29", status: "won", budget: "₹70k – ₹1L", desc: "Inventory and billing software with expiry tracking." },
+  ];
+  const SEED_PROJ = [
+    { id: "PRJ-208", title: "FreshMart billing suite", client: "FreshMart", svc: 2, stage: 0, due: "2027-01-20", owner: "SV" },
+    { id: "PRJ-207", title: "QuickFix booking app", client: "QuickFix Services", svc: 1, stage: 1, due: "2027-02-14", owner: "KR" },
+    { id: "PRJ-206", title: "St. Joseph's school website", client: "St. Joseph's Academy", svc: 0, stage: 1, due: "2026-12-22", owner: "AN" },
+    { id: "PRJ-205", title: "BuildRight site tracker", client: "BuildRight Constructions", svc: 2, stage: 2, due: "2027-01-08", owner: "SV" },
+    { id: "PRJ-204", title: "Bloom Studio app redesign", client: "Bloom Studio", svc: 3, stage: 2, due: "2026-12-12", owner: "MP" },
+    { id: "PRJ-203", title: "Invoicy v1.0", client: "In-house product", svc: 2, stage: 2, due: "2027-01-31", owner: "SV" },
+    { id: "PRJ-202", title: "Spice Route website", client: "Spice Route Restaurant", svc: 0, stage: 3, due: "2026-11-24", owner: "AN" },
+    { id: "PRJ-201", title: "CarePlus inventory", client: "CarePlus Pharmacy", svc: 2, stage: 4, due: "2026-11-15", owner: "KR" },
+  ];
+  const MONTHLY = [["Dec", 4], ["Jan", 5], ["Feb", 5], ["Mar", 7], ["Apr", 6], ["May", 8], ["Jun", 9], ["Jul", 11], ["Aug", 10], ["Sep", 13], ["Oct", 15], ["Nov", 18]];
+  const PRODUCTS = [
+    { name: "INVOICY", letter: "I", av: "av-1", sub: "Quotation & Invoice Management", status: { label: "In development", cls: "lz-discuss" },
+      desc: "A quotation and invoice management application designed for small businesses, shop owners, freelancers and service providers. Create professional quotations, generate invoices, manage customer details and organise your billing workflow in one convenient application.",
+      features: ["Create professional quotations", "Generate tax invoices", "Manage customer and business details", "Track quotation and invoice statuses", "Generate business-ready documents", "Letterhead-based document formats"],
+      statement: "A smarter way to manage your business paperwork.", progress: 60, release: "Q1 2027", audience: "Small businesses, shops" },
+    { name: "STUDATA", letter: "S", av: "av-0", sub: "Student Monitoring & Management", status: { label: "Upcoming", cls: "lz-new" },
+      desc: "An upcoming digital platform designed to help educational institutions monitor, manage and organise student information, activities and progress through a centralised system.",
+      features: ["Student profile management", "Attendance tracking", "Academic progress monitoring", "Student activity tracking", "Reports and analytics", "Parent, teacher and institution communication"],
+      statement: "Designed to bring student information and monitoring together.", progress: 10, release: "Q3 2027", audience: "Schools & institutions" },
+  ];
+  const TODAY = new Date("2026-11-27T00:00:00");
+
+  /* ================= Utils ================= */
+  const fmtDate = (d, o = { day: "numeric", month: "short", year: "numeric" }) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", o);
+  const ago = d => { const n = Math.round((TODAY - new Date(d + "T00:00:00")) / 864e5); return n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; };
+  const initials = n => n.split(/\s+/).map(x => x[0]).filter(c => /[A-Za-z]/.test(c)).slice(0, 2).join("").toUpperCase();
+  const avClass = s => "av-" + ([...s].reduce((a, c) => a + c.charCodeAt(0), 0) % 4);
+
+  function useCountUp(target, ms = 800) {
+    const [v, setV] = useState(0);
+    useEffect(() => {
+      let raf, t0;
+      const f = t => { t0 ??= t; const p = Math.min(1, (t - t0) / ms); setV(target * (1 - Math.pow(1 - p, 3))); if (p < 1) raf = requestAnimationFrame(f); };
+      raf = requestAnimationFrame(f);
+      return () => cancelAnimationFrame(raf);
+    }, [target]);
+    return Math.round(v);
+  }
+  function useWidth(ref) {
+    const [w, setW] = useState(0);
+    useLayoutEffect(() => { const ro = new ResizeObserver(([e]) => setW(e.contentRect.width)); ro.observe(ref.current); return () => ro.disconnect(); }, []);
+    return w;
+  }
+  function useEsc(fn) {
+    const ref = useRef(fn); ref.current = fn;
+    useEffect(() => { const h = e => e.key === "Escape" && ref.current(); window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
+  }
+  const FlagCtx = createContext(() => {});
+  const useFlag = () => useContext(FlagCtx);
+
+  /* ================= Primitives ================= */
+  const Lozenge = ({ s }) => <span className={`lz ${STATUS[s].cls}`}>{STATUS[s].label}</span>;
+  const Avatar = ({ name, lg, sq }) => <span className={`av ${lg ? "av-lg" : ""} ${sq ? "av-sq" : ""} ${avClass(name)}`} title={name}>{initials(name)}</span>;
+  const ButtonGroup = ({ value, onChange, options, testid }) => (
+    <div className="bgroup" role="group" data-testid={testid}>
+      {options.map(o => <button key={o.v} className={value === o.v ? "on" : ""} aria-pressed={value === o.v} onClick={() => onChange(o.v)}>{o.l}</button>)}
+    </div>
+  );
+
+  function Breadcrumbs({ items, go }) {
+    return (
+      <nav className="crumbs" aria-label="Breadcrumbs" data-testid="breadcrumbs">
+        {items.map((it, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span className="sep">/</span>}
+            {it.to ? <button onClick={() => go(it.to)}>{it.label}</button> : <span>{it.label}</span>}
+          </React.Fragment>
+        ))}
+      </nav>
+    );
+  }
+  function PageHeader({ crumbs, go, title, desc, children }) {
+    return (
+      <>
+        <Breadcrumbs go={go} items={[{ label: "NALIMAT Technology", to: "overview" }, ...crumbs]} />
+        <div className="ph">
+          <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
+          {children && <div className="ph-actions">{children}</div>}
+        </div>
+      </>
+    );
+  }
+
+  /* ================= Chart ================= */
+  function AreaChart({ data }) {
+    const ref = useRef(); const lineRef = useRef();
+    const width = useWidth(ref);
+    const [hover, setHover] = useState(null);
+    const [len, setLen] = useState(3000);
+    const H = 240, pad = { t: 12, r: 8, b: 28, l: 32 };
+    const iw = Math.max(1, width - pad.l - pad.r), ih = H - pad.t - pad.b;
+    const max = Math.ceil(Math.max(...data.map(d => d[1])) / 5) * 5;
+    const x = i => pad.l + i / (data.length - 1) * iw;
+    const y = v => pad.t + ih - v / max * ih;
+    const pts = data.map((d, i) => [x(i), y(d[1])]);
+    const path = pts.reduce((a, p, i, arr) => i === 0 ? `M${p}` : a + ` C${(arr[i - 1][0] + p[0]) / 2},${arr[i - 1][1]} ${(arr[i - 1][0] + p[0]) / 2},${p[1]} ${p}`, "");
+    const area = `${path} L${pts.at(-1)[0]},${pad.t + ih} L${pts[0][0]},${pad.t + ih} Z`;
+    useLayoutEffect(() => { lineRef.current && setLen(lineRef.current.getTotalLength()); }, [width, data]);
+    const onMove = e => {
+      const r = ref.current.getBoundingClientRect();
+      setHover(Math.max(0, Math.min(data.length - 1, Math.round((e.clientX - r.left - pad.l) / iw * (data.length - 1)))));
+    };
+    return (
+      <div className="chart-wrap" ref={ref} onMouseMove={onMove} onMouseLeave={() => setHover(null)} data-testid="enquiry-chart">
+        {width > 0 && (
+          <svg width={width} height={H} role="img" aria-label={"Enquiries per month: " + data.map(d => d.join(" ")).join(", ")}>
+            <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#264653" stopOpacity=".12" /><stop offset="1" stopColor="#264653" stopOpacity="0" /></linearGradient></defs>
+            {[0, .25, .5, .75, 1].map(f => { const t = Math.round(max * f); return (
+              <g key={f}><line x1={pad.l} x2={width - pad.r} y1={y(t)} y2={y(t)} stroke={f === 0 ? "rgba(45,35,25,.25)" : "rgba(45,35,25,.08)"} /><text className="ax num" x={pad.l - 8} y={y(t) + 4} textAnchor="end">{t}</text></g>
+            ); })}
+            {data.map((d, i) => <text key={d[0]} className="ax" x={x(i)} y={H - 8} textAnchor="middle" fontWeight={hover === i ? 700 : 400}>{d[0]}</text>)}
+            <path className="chart-area" d={area} fill="url(#ag)" key={"a" + data.length} />
+            <path ref={lineRef} className="chart-line" d={path} fill="none" stroke="#264653" strokeWidth="2" style={{ "--len": len }} key={"l" + data.length + Math.round(width)} />
+            {hover !== null && <g>
+              <line x1={pts[hover][0]} x2={pts[hover][0]} y1={pad.t} y2={pad.t + ih} stroke="#264653" strokeOpacity=".3" />
+              <circle cx={pts[hover][0]} cy={pts[hover][1]} r="5" fill="#E9C46A" stroke="#fff" strokeWidth="2" />
+            </g>}
+          </svg>
+        )}
+        {hover !== null && (
+          <div className="tip" style={{ left: pts[hover][0], top: pts[hover][1] }}>
+            <span>{data[hover][0]} {data[hover][0] === "Dec" ? 2025 : 2026}</span>
+            <b className="num">{data[hover][1]}</b> enquiries
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ================= Navigation ================= */
+  const PAGES = {
+    overview: { label: "Home", icon: "overview" },
+    enquiries: { label: "Enquiries", icon: "inbox" },
+    projects: { label: "Projects", icon: "board" },
+    products: { label: "Products", icon: "box" },
+    services: { label: "Services", icon: "layers" },
+    clients: { label: "Clients", icon: "users" },
+    about: { label: "About", icon: "building" },
+    settings: { label: "Workspace settings", icon: "settings" },
+  };
+
+  function LogoMark({ s = 28 }) {
+    return (
+      <svg width={s} height={s} viewBox="0 0 40 40" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+        <rect width="40" height="40" rx="10" fill="#264653" />
+        <path d="M12.5 11.5 L27.5 28.5" fill="none" stroke="#E9C46A" strokeWidth="4.5" strokeLinecap="round" />
+        <path d="M12.5 28.5 V11.5 M27.5 28.5 V11.5" fill="none" stroke="#FBF7F0" strokeWidth="4.5" strokeLinecap="round" />
+        <circle cx="32" cy="32" r="2.4" fill="#E76F51" />
+      </svg>
+    );
+  }
+
+  function ProfileMenu({ go }) {
+    const [open, setOpen] = useState(false);
+    const [leaving, setLeaving] = useState(false);
+    const ref = useRef(null);
+    useEffect(() => {
+      if (!open) return;
+      const onDown = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+      const onKey = e => { if (e.key === "Escape") setOpen(false); };
+      document.addEventListener("mousedown", onDown);
+      document.addEventListener("keydown", onKey);
+      return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+    }, [open]);
+    const pick = id => { setOpen(false); go(id); };
+    const logout = () => {
+      setLeaving(true);
+      try { sessionStorage.removeItem("nalimat.session"); localStorage.removeItem("nalimat.session"); } catch {}
+      setTimeout(() => { window.location.href = "login.html"; }, 600);
+    };
+    return (
+      <div className="pm" ref={ref}>
+        <button className={`pm-trigger ${open ? "on" : ""}`} onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="Your profile" data-testid="profile">
+          <span className="pm-av">SV</span>
+        </button>
+        {open && (
+          <div className="pm-menu" role="menu" data-testid="profile-menu">
+            <div className="pm-head">
+              <span className="pm-av pm-av-lg">SV<i className="pm-online" /></span>
+              <div className="pm-id">
+                <b data-testid="profile-name">Sathiyajith</b>
+                <span data-testid="profile-email">info@nalimat.com</span>
+                <span className="pm-role">Owner · Admin</span>
+              </div>
+            </div>
+            <dl className="pm-details">
+              <div><dt>Workspace</dt><dd>NALIMAT Technology</dd></div>
+              <div><dt>Last sign-in</dt><dd>Today, 27 Nov</dd></div>
+            </dl>
+            <div className="pm-sep" />
+            <button className="pm-item" role="menuitem" onClick={() => pick("about")} data-testid="profile-company"><Icon n="user" s={16} />Company profile</button>
+            <button className="pm-item" role="menuitem" onClick={() => pick("settings")} data-testid="profile-settings"><Icon n="settings" s={16} />Workspace settings</button>
+            <div className="pm-sep" />
+            <button className="pm-item pm-logout" role="menuitem" onClick={logout} disabled={leaving} data-testid="logout"><Icon n="logout" s={16} />{leaving ? "Signing out…" : "Log out"}</button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function TopNav({ page, go, onSearch, onCreate, onMenu, newCount }) {
+    const links = [["overview", "Home"], ["products", "Products"], ["services", "Services"], ["about", "About"]];
+    return (
+      <header className="topnav" data-testid="top-nav">
+        <button className="tn-icon mobile-only" onClick={onMenu} aria-label="Open sidebar" data-testid="menu-toggle"><Icon n="menu" s={18} /></button>
+        <button className="tn-icon" aria-label="Switch apps" title="Switch apps"><Icon n="grid" s={18} w={0} style={{ fill: "currentColor" }} /></button>
+        <a href="#overview" className="tn-logo" onClick={e => { e.preventDefault(); go("overview"); }} data-testid="logo"><LogoMark s={28} /><span className="tn-word">NALIMAT</span></a>
+        <nav className="tn-links" aria-label="Product">
+          {links.map(([id, label, cls]) => (
+            <button key={id} className={`tn-link ${cls || ""} ${page === id ? "on" : ""}`} onClick={() => go(id)} data-testid={`top-${id}`}>
+              <span>{label}{id === "enquiries" && newCount > 0 && <span className="lz lz-bold lz-new" style={{ marginLeft: 6 }}>{newCount}</span>}</span>
+            </button>
+          ))}
+        </nav>
+        <button className="tn-create" onClick={onCreate} aria-label="Create project" data-testid="create-button"><Icon n="plus" s={16} w={2.5} /><span className="tn-label">Create</span></button>
+        <div className="tn-right">
+          <button className="tn-search" onClick={onSearch} aria-label="Search" data-testid="search-open">
+            <Icon n="search" s={16} className="tn-search-ic" /><span className="tn-label">Search</span><span className="kbd">Ctrl K</span>
+          </button>
+          <button className="tn-icon" aria-label="Notifications" data-testid="notifications"><Icon n="bell" s={18} /><span className="badge-dot">3</span></button>
+          <button className="tn-icon" aria-label="Help"><Icon n="help" s={18} /></button>
+          <button className="tn-icon" aria-label="Settings" onClick={() => go("settings")}><Icon n="settings" s={18} /></button>
+          <ProfileMenu go={go} />
+        </div>
+      </header>
+    );
+  }
+
+  function SideNav({ page, go, collapsed, setCollapsed, mobileOpen, newCount }) {
+    const Item = ({ id }) => (
+      <button className={`side-item ${page === id ? "on" : ""}`} onClick={() => go(id)} aria-current={page === id ? "page" : undefined} data-testid={`side-${id}`}>
+        <Icon n={PAGES[id].icon} s={18} /><span>{PAGES[id].label}</span>
+        {id === "enquiries" && newCount > 0 && <span className="side-count">{newCount}</span>}
+      </button>
+    );
+    return (
+      <aside className={`side ${collapsed ? "collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`} data-testid="side-nav">
+        <button className="side-collapse" onClick={() => setCollapsed(c => !c)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} data-testid="side-collapse"><Icon n="chevL" s={14} w={2.5} /></button>
+        <div className="side-inner">
+          <div className="side-ws">
+            <LogoMark s={36} />
+            <div><div className="ws-name">NALIMAT Technology</div><div className="ws-type">Workspace</div></div>
+          </div>
+          <nav className="side-nav" aria-label="Workspace">
+            <Item id="overview" />
+            <div className="side-heading">Pipeline</div>
+            <Item id="enquiries" /><Item id="projects" />
+            <div className="side-heading">Catalogue</div>
+            <Item id="products" /><Item id="services" /><Item id="clients" />
+            <div className="side-heading">Company</div>
+            <Item id="about" />
+            <div className="side-sep" />
+            <Item id="settings" />
+          </nav>
+          <div className="help-card">
+            <HelpArt />
+            <b>Need a hand?</b>
+            <p>Guides for managing enquiries, projects and site content.</p>
+            <button className="btn btn-sm"><Icon n="book" s={14} />Open guide</button>
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
+  /* ================= Pages ================= */
+  function Stat({ label, icon, tone, value, suffix = "", note, delay }) {
+    const v = useCountUp(value);
+    return (
+      <div className="box stat reveal" style={{ animationDelay: delay + "ms" }} data-testid={`stat-${label.toLowerCase().replace(/\s+/g, "-")}`}>
+        <div className="stat-top"><span className="stat-label">{label}</span><span className={`stat-ic ${tone}`}><Icon n={icon} s={19} /></span></div>
+        <div className="stat-value num">{v}{suffix}</div>
+        <div className="stat-note">{note}</div>
+      </div>
+    );
+  }
+
+  function Overview({ enq, proj, go, openEnq }) {
+    const [range, setRange] = useState("12");
+    const data = range === "6" ? MONTHLY.slice(-6) : MONTHLY;
+    const won = enq.filter(e => e.status === "won").length;
+    const stageCounts = STAGES.map((_, i) => proj.filter(p => p.stage === i).length);
+    const maxStage = Math.max(...stageCounts, 1);
+    const svcCounts = SERVICES.map((_, i) => enq.filter(e => e.svc === i).length);
+    const maxSvc = Math.max(...svcCounts, 1);
+    const feed = [
+      { who: "Arun Kumar", icon: "inbox", tone: "ic-blue", what: <>submitted enquiry <a href="#" onClick={e => { e.preventDefault(); openEnq("ENQ-1042"); }}>ENQ-1042</a> for Website Development</>, t: "2 hours ago" },
+      { who: "Anand N", icon: "chevR", tone: "ic-orange", what: <>moved <b>Spice Route website</b> to <span className="lz lz-discuss">Launch</span></>, t: "5 hours ago" },
+      { who: "Sathiyajith V", icon: "check", tone: "ic-green", what: <>converted <b>BuildRight Constructions</b> into PRJ-205</>, t: "Yesterday" },
+      { who: "Karthik R", icon: "box", tone: "ic-navy", what: <>delivered <b>CarePlus inventory</b> <span className="lz lz-won">Done</span></>, t: "12 Nov 2026" },
+    ];
+    const newCount = enq.filter(e => e.status === "new").length;
+    const overdue = proj.filter(p => p.stage < 4 && new Date(p.due + "T00:00:00") < TODAY).length;
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    return (
+      <>
+        <PageHeader go={go} crumbs={[]} title="Home">
+          <button className="btn" data-testid="export-report"><Icon n="download" s={16} />Export</button>
+          <button className="btn btn-primary" onClick={() => go("projects")} data-testid="open-board"><Icon n="board" s={16} />Project board</button>
+        </PageHeader>
+
+        <section className="banner" data-testid="welcome-banner">
+          <div>
+            <div className="eyebrow"><Icon n="sparkle" s={13} />Friday, 27 November</div>
+            <h2>{greet}, Sathiyajith</h2>
+            <p>You have <b>{newCount} new {newCount === 1 ? "enquiry" : "enquiries"}</b> waiting for a reply{overdue > 0 && <> and <b>{overdue} overdue {overdue === 1 ? "project" : "projects"}</b> on the board</>}.</p>
+            <div className="banner-actions">
+              <button className="btn btn-warning btn-lg" onClick={() => go("enquiries")} data-testid="banner-review"><Icon n="inbox" s={16} />Review enquiries</button>
+              <button className="btn btn-ghost-dark btn-lg" onClick={() => go("projects")}><Icon n="board" s={16} />Open board</button>
+            </div>
+          </div>
+          <WelcomeArt />
+        </section>
+
+        <div className="grid g-4" style={{ marginBottom: 24 }}>
+          <Stat delay={0} tone="ic-navy" label="Enquiries this month" icon="inbox" value={18} note={<><b>↑ 20%</b> from October</>} />
+          <Stat delay={50} tone="ic-orange" label="Active projects" icon="board" value={proj.filter(p => p.stage < 4).length} note={`${proj.length} projects in total`} />
+          <Stat delay={100} tone="ic-green" label="Conversion rate" icon="trend" value={Math.round(won / enq.length * 100)} suffix="%" note={`${won} of ${enq.length} enquiries converted`} />
+          <Stat delay={150} tone="ic-blue" label="Products" icon="box" value={PRODUCTS.length} note="1 in development · 1 upcoming" />
+        </div>
+
+        <div className="grid g-main" style={{ marginBottom: 24 }}>
+          <section className="box reveal" style={{ animationDelay: "150ms" }}>
+            <div className="box-head"><div><h2>Enquiry volume</h2><div className="sub">Contact form submissions per month</div></div>
+              <ButtonGroup testid="range-toggle" value={range} onChange={setRange} options={[{ v: "6", l: "6 months" }, { v: "12", l: "12 months" }]} /></div>
+            <div className="box-body"><AreaChart data={data} /></div>
+          </section>
+          <section className="box reveal" style={{ animationDelay: "200ms" }}>
+            <div className="box-head"><div><h2>Pipeline</h2><div className="sub">Projects by stage</div></div><button className="btn btn-subtle btn-sm" onClick={() => go("projects")}>View board</button></div>
+            <div className="box-body">
+              {STAGES.map((s, i) => (
+                <div className="bar-row" key={s}><span className="bar-label">{s}</span>
+                  <div className="track"><div className={`fill ${i === 4 ? "ok" : ""}`} style={{ width: `${stageCounts[i] / maxStage * 100}%`, animationDelay: `${250 + i * 60}ms` }} /></div>
+                  <span className="bar-val num">{stageCounts[i]}</span></div>
+              ))}
+              <div className="lbl" style={{ marginTop: 20 }}>Enquiries by service</div>
+              {SERVICES.map((s, i) => (
+                <div className="bar-row" key={s.key}><span className="bar-label">{s.short}</span>
+                  <div className="track"><div className="fill accent" style={{ width: `${svcCounts[i] / maxSvc * 100}%`, animationDelay: `${550 + i * 60}ms` }} /></div>
+                  <span className="bar-val num">{svcCounts[i]}</span></div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <div className="grid g-main">
+          <section className="reveal" style={{ animationDelay: "250ms" }}>
+            <div className="h-section">Recent enquiries <button className="btn btn-subtle btn-sm" onClick={() => go("enquiries")} data-testid="view-all-enquiries">View all</button></div>
+            <EnquiryTable rows={enq.slice(0, 5)} openEnq={openEnq} compact />
+          </section>
+          <section className="reveal" style={{ animationDelay: "300ms" }}>
+            <div className="h-section">Activity</div>
+            <ul className="feed feed-card">
+              {feed.map((f, i) => (
+                <li key={i}>
+                  <span className="feed-av"><Avatar name={f.who} lg /><span className={`fb ${f.tone}`}><Icon n={f.icon} s={10} w={2.6} /></span></span>
+                  <div><p><b style={{ fontWeight: 600 }}>{f.who}</b> {f.what}</p><time>{f.t}</time></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </>
+    );
+  }
+
+  function EnquiryTable({ rows, openEnq, compact, sel, toggle, toggleAll, sortDesc, onSort }) {
+    const allSel = sel && rows.length > 0 && rows.every(r => sel.has(r.id));
+    return (
+      <div className="table-scroll table-card">
+        <table data-testid={compact ? "recent-table" : "enquiries-table"}>
+          <thead>
+            <tr>
+              {sel && <th style={{ width: 28 }}><input type="checkbox" className="chk" checked={allSel} onChange={toggleAll} aria-label="Select all" /></th>}
+              <th>Enquiry</th>
+              <th>Service</th>
+              {!compact && <th>Budget</th>}
+              {onSort
+                ? <th className="sortable" onClick={onSort} aria-sort={sortDesc ? "descending" : "ascending"}><span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>Received <Icon n={sortDesc ? "arrowDown" : "arrowUp"} s={12} /></span></th>
+                : <th>Received</th>}
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((e, i) => (
+              <tr key={e.id} className={sel && sel.has(e.id) ? "sel" : ""} style={{ animationDelay: i * 25 + "ms" }} data-testid={`row-${e.id}`}>
+                {sel && <td><input type="checkbox" className="chk" checked={sel.has(e.id)} onChange={() => toggle(e.id)} aria-label={`Select ${e.id}`} /></td>}
+                <td>
+                  <div className="row-main">
+                    <Avatar name={e.org} lg sq />
+                    <div>
+                      <button className="row-title" onClick={() => openEnq(e.id)} data-testid={`open-${e.id}`}>{e.org}</button>
+                      <div className="row-sub"><span className="mono">{e.id}</span> · {e.name}{!compact && <> · {SEGMENTS[e.seg].name}</>}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span className="tag"><Icon n={SERVICES[e.svc].icon} s={12} />{SERVICES[e.svc].short}</span></td>
+                {!compact && <td className="muted" style={{ whiteSpace: "nowrap" }}>{e.budget}</td>}
+                <td className="muted" style={{ whiteSpace: "nowrap" }} title={fmtDate(e.date)}>{ago(e.date)}</td>
+                <td><Lozenge s={e.status} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {rows.length === 0 && <div className="empty"><EmptyArt /><b>No enquiries match your filters</b>Try changing the status, service or search text.</div>}
+      </div>
+    );
+  }
+
+  function Enquiries({ enq, setEnq, openEnq, go }) {
+    const flag = useFlag();
+    const [tab, setTab] = useState("all");
+    const [q, setQ] = useState("");
+    const [svc, setSvc] = useState("all");
+    const [sortDesc, setSortDesc] = useState(true);
+    const [sel, setSel] = useState(new Set());
+    const counts = useMemo(() => Object.fromEntries([["all", enq.length], ...Object.keys(STATUS).map(k => [k, enq.filter(e => e.status === k).length])]), [enq]);
+    const rows = useMemo(() => {
+      const s = q.trim().toLowerCase();
+      return enq.filter(e => (tab === "all" || e.status === tab) && (svc === "all" || e.svc === +svc) && (!s || [e.name, e.email, e.org, e.id].join(" ").toLowerCase().includes(s)))
+        .sort((a, b) => sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+    }, [enq, tab, q, svc, sortDesc]);
+    const toggle = id => setSel(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+    const toggleAll = () => setSel(rows.every(r => sel.has(r.id)) ? new Set() : new Set(rows.map(r => r.id)));
+    const bulk = st => { setEnq(l => l.map(e => sel.has(e.id) ? { ...e, status: st } : e)); flag("Enquiries updated", `${sel.size} marked as ${STATUS[st].label.toLowerCase()}`); setSel(new Set()); };
+    return (
+      <>
+        <PageHeader go={go} crumbs={[{ label: "Pipeline" }]} title="Enquiries" desc="Submissions from the website contact form.">
+          <button className="btn" onClick={() => flag("Export queued", "CSV download will work once the backend is connected.", "warn")} data-testid="export-enquiries"><Icon n="download" s={16} />Export</button>
+        </PageHeader>
+        <div className="tabs" role="tablist" data-testid="status-tabs">
+          {["all", ...Object.keys(STATUS)].map(k => (
+            <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => { setTab(k); setSel(new Set()); }} data-testid={`tab-${k}`}>
+              {k === "all" ? "All" : STATUS[k].label}<span className="c num">{counts[k]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="filters">
+          <label className="tf"><Icon n="search" s={16} /><input className="input" placeholder="Filter by name, email or ID" value={q} onChange={e => setQ(e.target.value)} aria-label="Filter enquiries" data-testid="filter-text" /></label>
+          <select className="select" value={svc} onChange={e => setSvc(e.target.value)} aria-label="Service" data-testid="filter-service">
+            <option value="all">Service: All</option>
+            {SERVICES.map((s, i) => <option key={s.key} value={i}>{s.name}</option>)}
+          </select>
+          {(q || svc !== "all") && <button className="btn btn-subtle" onClick={() => { setQ(""); setSvc("all"); }}>Clear filters</button>}
+        </div>
+        {sel.size > 0 && (
+          <div className="bulk" data-testid="bulk-bar">
+            <b className="num">{sel.size} selected</b>
+            <button className="btn" onClick={() => bulk("discuss")}>In discussion</button>
+            <button className="btn" onClick={() => bulk("won")}>Converted</button>
+            <button className="btn" onClick={() => bulk("closed")}>Close</button>
+            <button className="btn" style={{ marginLeft: "auto", background: "none" }} onClick={() => setSel(new Set())}>Cancel</button>
+          </div>
+        )}
+        <EnquiryTable rows={rows} openEnq={openEnq} sel={sel} toggle={toggle} toggleAll={toggleAll} sortDesc={sortDesc} onSort={() => setSortDesc(d => !d)} />
+        <div className="table-foot">
+          <span className="num">{rows.length} of {enq.length} enquiries</span>
+          <div className="pager"><button disabled aria-label="Previous"><Icon n="chevL" s={16} /></button><button className="on">1</button><button disabled aria-label="Next"><Icon n="chevR" s={16} /></button></div>
+        </div>
+      </>
+    );
+  }
+
+  function Projects({ proj, setProj, openNew, go }) {
+    const flag = useFlag();
+    const [drag, setDrag] = useState(null);
+    const [over, setOver] = useState(null);
+    const [q, setQ] = useState("");
+    const drop = stage => {
+      const p = proj.find(x => x.id === drag);
+      if (p && p.stage !== stage) { setProj(l => l.map(x => x.id === drag ? { ...x, stage } : x)); flag(`${p.id} moved`, `${p.title} → ${STAGES[stage]}`); }
+      setDrag(null); setOver(null);
+    };
+    const visible = proj.filter(p => !q || (p.title + p.client + p.id).toLowerCase().includes(q.toLowerCase()));
+    return (
+      <>
+        <PageHeader go={go} crumbs={[{ label: "Pipeline" }]} title="Projects" desc="Drag cards across columns as work moves through Understand, Design, Develop, Launch and Grow.">
+          <button className="btn btn-primary" onClick={openNew} data-testid="add-project"><Icon n="plus" s={16} />Create project</button>
+        </PageHeader>
+        <div className="filters">
+          <label className="tf"><Icon n="search" s={16} /><input className="input" placeholder="Search this board" value={q} onChange={e => setQ(e.target.value)} data-testid="board-search" /></label>
+          <div style={{ display: "flex", marginLeft: 4 }}>{["SV", "KR", "AN", "MP"].map((o, i) => <span key={o} style={{ marginLeft: i ? -4 : 0 }}><span className={`av av-lg ${["av-0","av-1","av-3","av-2"][i]}`}>{o}</span></span>)}</div>
+        </div>
+        <div className="board" data-testid="project-board">
+          {STAGES.map((s, si) => {
+            const list = visible.filter(p => p.stage === si);
+            return (
+              <section key={s} className={`col ${over === si ? "over" : ""}`} onDragOver={e => { e.preventDefault(); if (over !== si) setOver(si); }} onDrop={() => drop(si)} data-testid={`col-${s.toLowerCase()}`}>
+                <div className="col-head"><span className="col-dot" style={{ background: STAGE_DOT[si] }} />{s} <span className="c num">{list.length}</span>{si === 4 && <Icon n="check" s={14} style={{ color: "#2A9D8F", marginLeft: 2 }} />}</div>
+                <div className="col-body">
+                  {list.map((p, i) => {
+                    const late = p.stage < 4 && new Date(p.due + "T00:00:00") < TODAY;
+                    return (
+                      <article key={p.id} className={`issue ${drag === p.id ? "dragging" : ""}`} draggable onDragStart={e => { setDrag(p.id); e.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => { setDrag(null); setOver(null); }} style={{ animationDelay: si * 40 + i * 30 + "ms" }} data-testid={`card-${p.id}`}>
+                        <h4>{p.title}</h4>
+                        <div className="client">{p.client}</div>
+                        <div style={{ marginTop: 8 }}><span className="tag"><Icon n={SERVICES[p.svc].icon} s={12} />{SERVICES[p.svc].short}</span></div>
+                        <div className="issue-foot">
+                          <span className="issue-key" style={{ textDecoration: p.stage === 4 ? "line-through" : "none" }}>{p.id}</span>
+                          <span className={`issue-due ${late ? "late" : ""}`} title={late ? "Overdue" : "Due date"}><Icon n="calendar" s={12} />{fmtDate(p.due, { day: "numeric", month: "short" })}</span>
+                          <span style={{ marginLeft: "auto" }}><span className={`av ${avClass(p.owner)}`}>{p.owner}</span></span>
+                        </div>
+                      </article>
+                    );
+                  })}
+                  {list.length === 0 && <div className="col-empty">Drop a card here</div>}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
+
+  function Products({ go }) {
+    return (
+      <>
+        <PageHeader go={go} crumbs={[{ label: "Catalogue" }]} title="Products" desc="Solutions designed to solve real problems — NALIMAT's in-house digital products." />
+        <div className="grid g-2">
+          {PRODUCTS.map((p, i) => (
+            <article key={p.name} className="box prod reveal" style={{ animationDelay: i * 80 + "ms" }} data-testid={`product-${p.name.toLowerCase()}`}>
+              <div className="prod-art">{p.name === "INVOICY" ? <InvoiceArt /> : <StudentArt />}</div>
+              <div className="prod-inner">
+              <div className="prod-top">
+                <div className={`prod-icon ${p.av}`}>{p.letter}</div>
+                <div><h2>{p.name} <span className={`lz ${p.status.cls}`}>{p.status.label}</span></h2><div className="sub">{p.sub}</div></div>
+              </div>
+              <p className="prod-desc">{p.desc}</p>
+              <div className="meta">
+                <div><span>Progress</span><b className="num">{p.progress}%</b></div>
+                <div><span>Target release</span><b>{p.release}</b></div>
+                <div><span>Audience</span><b>{p.audience}</b></div>
+              </div>
+              <div className="track" style={{ marginBottom: 20 }}><div className="fill accent" style={{ width: p.progress + "%", animationDelay: 200 + i * 80 + "ms" }} /></div>
+              <div className="lbl" style={{ marginTop: 0 }}>{p.status.label === "Upcoming" ? "Potential features" : "Key features"}</div>
+              <ul className="feat">{p.features.map(f => <li key={f}><Icon n="check" s={16} />{f}</li>)}</ul>
+              <div className="quote">{p.statement}</div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  function Services({ enq, proj, go }) {
+    return (
+      <>
+        <PageHeader go={go} crumbs={[{ label: "Catalogue" }]} title="Services" desc="What we do, and the demand each service line is generating." />
+        <div className="grid g-4">
+          {SERVICES.map((s, i) => (
+            <article key={s.key} className="box tile reveal" style={{ animationDelay: i * 50 + "ms" }} data-testid={`service-${s.key}`}>
+              <div className={`tile-ic ${SVC_TONE[i]}`}><Icon n={s.icon} s={20} /></div>
+              <h3>{s.name}</h3><p>{s.desc}</p>
+              <div className="tile-stats"><div><b className="num">{enq.filter(e => e.svc === i).length}</b><span>Enquiries</span></div><div><b className="num">{proj.filter(p => p.svc === i).length}</b><span>Projects</span></div></div>
+            </article>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  function Clients({ enq, openEnq, go }) {
+    const [seg, setSeg] = useState(null);
+    const rows = enq.filter(e => seg === null || e.seg === seg);
+    return (
+      <>
+        <PageHeader go={go} crumbs={[{ label: "Catalogue" }]} title="Clients" desc="Who we work with. Select a segment to filter the list." />
+        <div className="grid g-4" style={{ marginBottom: 24 }}>
+          {SEGMENTS.map((s, i) => (
+            <button key={s.name} className={`box tile reveal ${seg === i ? "on" : ""}`} onClick={() => setSeg(seg === i ? null : i)} aria-pressed={seg === i} style={{ animationDelay: i * 50 + "ms" }} data-testid={`segment-${i}`}>
+              <div className={`tile-ic ${SVC_TONE[i]}`}><Icon n={s.icon} s={20} /></div>
+              <h3>{s.name}</h3><p>{s.desc}</p>
+              <div className="tile-stats"><div><b className="num">{enq.filter(e => e.seg === i).length}</b><span>Organisations</span></div><div><b className="num">{enq.filter(e => e.seg === i && e.status === "won").length}</b><span>Converted</span></div></div>
+            </button>
+          ))}
+        </div>
+        <div className="h-section">{seg === null ? "All organisations" : SEGMENTS[seg].name} <span className="muted" style={{ fontSize: 14, fontWeight: 400 }}>{rows.length}</span></div>
+        <EnquiryTable rows={rows} openEnq={openEnq} />
+      </>
+    );
+  }
+
+  const DEFAULTS = {
+    brand: "NALIMAT Technology", industry: "Software & Digital Solutions", tagline: "Technology that simplifies business.",
+    hero: "Technology Built for the Way You Work.", heroDesc: "We help small businesses, shops and growing companies simplify their operations through thoughtfully designed websites, applications and digital solutions.",
+    cta1: "Explore Our Solutions", cta2: "Start a Project",
+    mission: "To simplify everyday business and organizational operations through accessible, reliable and user-friendly technology.",
+    vision: "To become a trusted technology partner for businesses and institutions by building innovative digital products that make everyday work easier.",
+    email: "info@nalimat.com", phone: "",
+  };
+  /* ================= About ================= */
+  const WHY = [
+    { icon: "sparkle", t: "Built around real problems", d: "We focus on practical solutions rather than unnecessary complexity." },
+    { icon: "user", t: "Simple and user-friendly", d: "Technology should be easy for everyone to use." },
+    { icon: "trend", t: "Affordable and scalable", d: "Digital solutions designed to support businesses as they grow." },
+    { icon: "pen", t: "Design meets technology", d: "We combine UI/UX design, development and functionality." },
+    { icon: "briefcase", t: "One technology partner", d: "From idea and design to development and deployment." },
+  ];
+  const PROCESS = [
+    ["Understand", "We understand your business, needs, challenges and goals."],
+    ["Design", "We create intuitive interfaces and plan the right digital experience."],
+    ["Develop", "We build reliable websites, mobile apps and software solutions."],
+    ["Launch", "We test, deploy and deliver your digital product."],
+    ["Grow", "We support improvements, updates and future expansion."],
+  ];
+  const POSITIONING = [
+    ["Brand", "NALIMAT Technology"], ["Industry", "Software & Digital Solutions"],
+    ["Audience", "Small businesses, shops, startups, companies & educational institutions"],
+    ["Core services", "Websites, mobile applications, custom software & UI/UX"],
+    ["Current product", "Invoicy"], ["Upcoming product", "Studata"],
+    ["Brand personality", "Modern, simple, innovative and reliable"],
+    ["Visual direction", "Minimal, premium and clean technology"],
+    ["Tagline", "Technology that simplifies business."],
+  ];
+  const TONES = ["ic-navy", "ic-blue", "ic-orange", "ic-green", "ic-navy"];
+
+  function About({ go }) {
+    return (
+      <>
+        <PageHeader go={go} crumbs={[{ label: "Company" }]} title="About NALIMAT" desc="Who we are, what we stand for and how we work." />
+
+        <section className="about-hero reveal" data-testid="about-hero">
+          <div>
+            <div className="eyebrow">Technology that simplifies business.</div>
+            <h2>We turn ideas into digital solutions.</h2>
+            <p>NALIMAT Technology is a technology-driven company focused on creating digital solutions that help businesses, entrepreneurs and institutions work smarter. From websites and mobile applications to our own software products, we combine technology, design and innovation to solve real-world challenges — making technology accessible, efficient and meaningful for businesses of every size.</p>
+          </div>
+          <div className="about-stripes" aria-hidden="true"><span /><span /><span /><span /><span /></div>
+        </section>
+
+        <div className="grid g-2" style={{ marginBottom: 32 }}>
+          <article className="box mv reveal" style={{ animationDelay: "60ms" }} data-testid="about-mission">
+            <span className="stat-ic ic-blue"><Icon n="sparkle" s={19} /></span>
+            <div><div className="lbl" style={{ margin: "0 0 4px" }}>Our mission</div><p>To simplify everyday business and organizational operations through accessible, reliable and user-friendly technology.</p></div>
+          </article>
+          <article className="box mv reveal" style={{ animationDelay: "120ms" }} data-testid="about-vision">
+            <span className="stat-ic ic-orange"><Icon n="trend" s={19} /></span>
+            <div><div className="lbl" style={{ margin: "0 0 4px" }}>Our vision</div><p>To become a trusted technology partner for businesses and institutions by building innovative digital products that make everyday work easier.</p></div>
+          </article>
+        </div>
+
+        <div className="h-section">Why choose NALIMAT?</div>
+        <div className="grid why-grid" style={{ marginBottom: 32 }}>
+          {WHY.map((w, i) => (
+            <article key={w.t} className="box tile reveal" style={{ animationDelay: 150 + i * 50 + "ms" }}>
+              <div className={`tile-ic ${TONES[i]}`}><Icon n={w.icon} s={20} /></div>
+              <h3>{w.t}</h3><p>{w.d}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="h-section">Our process</div>
+        <ol className="process reveal" style={{ animationDelay: "250ms", marginBottom: 32 }} data-testid="about-process">
+          {PROCESS.map(([t, d], i) => (
+            <li key={t}>
+              <span className="step" style={{ background: STAGE_DOT[i] }}>{i + 1}</span>
+              <b>{t}</b><p>{d}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="h-section">Brand positioning</div>
+        <div className="table-card reveal" style={{ animationDelay: "300ms" }}>
+          <table>
+            <tbody>
+              {POSITIONING.map(([k, v]) => <tr key={k}><td style={{ width: 200, color: "var(--text-subtle)", fontWeight: 600, fontSize: 13 }}>{k}</td><td>{v}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </>
+    );
+  }
+
+  function Settings({ go }) {
+    const flag = useFlag();
+    const [saved, setSaved] = useState(DEFAULTS);
+    const [f, setF] = useState(DEFAULTS);
+    const [sec, setSec] = useState("brand");
+    const dirty = JSON.stringify(saved) !== JSON.stringify(f);
+    const field = (k, label, { area, full, req, help, type = "text", ph } = {}) => (
+      <div className={full ? "full" : ""}>
+        <label htmlFor={"s-" + k}>{label}{req && <i> *</i>}</label>
+        {area ? <textarea id={"s-" + k} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} data-testid={"setting-" + k} />
+              : <input id={"s-" + k} className="input" type={type} placeholder={ph} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} data-testid={"setting-" + k} />}
+        {help && <div className="helper">{help}</div>}
+      </div>
+    );
+    const sections = [["brand", "Brand"], ["home", "Home page"], ["about", "About"], ["contact", "Contact"]];
+    const jump = id => { setSec(id); document.getElementById("sec-" + id).scrollIntoView({ behavior: "smooth", block: "start" }); };
+    return (
+      <>
+        <PageHeader go={go} crumbs={[]} title="Workspace settings" desc="Brand identity and public website copy." />
+        <div className="set-layout">
+          <nav className="set-nav" aria-label="Settings sections">
+            {sections.map(([id, l]) => <a key={id} href={"#settings"} className={sec === id ? "on" : ""} onClick={e => { e.preventDefault(); jump(id); }}>{l}</a>)}
+          </nav>
+          <div>
+            <section className="set-sec" id="sec-brand"><h2>Brand</h2><p>Used across the website, invoices and documents.</p>
+              <div className="form">{field("brand", "Brand name", { req: true })}{field("industry", "Industry")}{field("tagline", "Tagline", { full: true, req: true, help: "Appears in the site header and meta description." })}</div></section>
+            <section className="set-sec" id="sec-home"><h2>Home page</h2><p>Hero section and call-to-action buttons.</p>
+              <div className="form">{field("hero", "Hero headline", { full: true, req: true })}{field("heroDesc", "Hero description", { full: true, area: true })}{field("cta1", "Primary button")}{field("cta2", "Secondary button")}</div></section>
+            <section className="set-sec" id="sec-about"><h2>About</h2><p>Mission and vision statements.</p>
+              <div className="form">{field("mission", "Mission", { full: true, area: true })}{field("vision", "Vision", { full: true, area: true })}</div></section>
+            <section className="set-sec" id="sec-contact" style={{ borderBottom: 0 }}><h2>Contact</h2><p>Where enquiries are delivered.</p>
+              <div className="form">{field("email", "Contact email", { type: "email", req: true, help: "New enquiries are sent to this address." })}{field("phone", "Phone", { ph: "+91 00000 00000" })}</div></section>
+            {dirty && (
+              <div className="flag-bar" data-testid="save-bar">
+                <Icon n="warn" s={20} /><span className="grow">You have unsaved changes</span>
+                <button className="btn btn-subtle" onClick={() => setF(saved)} data-testid="discard-settings">Discard</button>
+                <button className="btn btn-primary" onClick={() => { setSaved(f); flag("Settings saved", "Your changes have been saved."); }} data-testid="save-settings">Save</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  /* ================= Overlays ================= */
+  function EnquiryDrawer({ e, onClose, setStatus, convert }) {
+    useEsc(onClose);
+    return (
+      <>
+        <div className="blanket" onClick={onClose} />
+        <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" data-testid="enquiry-drawer">
+          <div className="drawer-head">
+            <div>
+              <div className="crumbs" style={{ marginBottom: 0 }}><span>Enquiries</span><span className="sep">/</span><span className="mono">{e.id}</span></div>
+              <h2 id="dr-title">{e.org}</h2>
+            </div>
+            <button className="tn-icon" onClick={onClose} aria-label="Close" data-testid="drawer-close"><Icon n="x" s={18} /></button>
+          </div>
+          <div className="drawer-body">
+            <div className="drawer-hero">
+              <Avatar name={e.org} lg sq />
+              <div style={{ minWidth: 0 }}><b>{e.name}</b><span>{SERVICES[e.svc].name} · {e.budget}</span></div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "16px 0 8px" }}>
+              <select className="select" value={e.status} onChange={ev => setStatus(ev.target.value)} aria-label="Status" data-testid="drawer-status" style={{ fontWeight: 600 }}>
+                {Object.keys(STATUS).map(k => <option key={k} value={k}>{STATUS[k].label}</option>)}
+              </select>
+              <Lozenge s={e.status} />
+            </div>
+            <div className="lbl">Description</div>
+            <div className="desc-box">{e.desc}</div>
+            <div className="lbl">Details</div>
+            <dl>
+              <div className="field-row"><dt><Icon n="user" s={14} />Contact</dt><dd style={{ display: "flex", alignItems: "center", gap: 8 }}><Avatar name={e.name} />{e.name}</dd></div>
+              <div className="field-row"><dt><Icon n="mail" s={14} />Email</dt><dd>{e.email}</dd></div>
+              <div className="field-row"><dt><Icon n="building" s={14} />Organisation</dt><dd>{e.org}</dd></div>
+              <div className="field-row"><dt><Icon n="users" s={14} />Segment</dt><dd>{SEGMENTS[e.seg].name}</dd></div>
+              <div className="field-row"><dt><Icon n="tag" s={14} />Project type</dt><dd><span className="tag"><Icon n={SERVICES[e.svc].icon} s={12} />{SERVICES[e.svc].name}</span></dd></div>
+              <div className="field-row"><dt><Icon n="wallet" s={14} />Budget</dt><dd>{e.budget}</dd></div>
+              <div className="field-row"><dt><Icon n="clock" s={14} />Received</dt><dd>{fmtDate(e.date, { day: "numeric", month: "long", year: "numeric" })} <span className="muted">({ago(e.date)})</span></dd></div>
+            </dl>
+          </div>
+          <div className="drawer-foot">
+            <button className="btn btn-subtle" onClick={onClose}>Close</button>
+            {e.status !== "won" && <button className="btn btn-primary" onClick={convert} data-testid="convert-project">Convert to project</button>}
+          </div>
+        </aside>
+      </>
+    );
+  }
+
+  function CreateModal({ onClose, onCreate }) {
+    useEsc(onClose);
+    const [f, setF] = useState({ title: "", client: "", svc: 0, due: "2027-01-31" });
+    const ok = f.title.trim() && f.client.trim();
+    return (
+      <>
+        <div className="blanket" onClick={onClose} />
+        <form className="modal" role="dialog" aria-modal="true" aria-labelledby="cm-title" onSubmit={e => { e.preventDefault(); ok && onCreate(f); }} data-testid="create-modal">
+          <div className="modal-head"><h2 id="cm-title">Create project</h2></div>
+          <div className="modal-body">
+            <p className="muted" style={{ marginBottom: 16, fontSize: 12 }}>Required fields are marked with an asterisk <span style={{ color: "var(--danger)" }}>*</span></p>
+            <div className="form">
+              <div className="full"><label htmlFor="cp-t">Project name <i>*</i></label><input id="cp-t" className="input" autoFocus value={f.title} onChange={e => setF({ ...f, title: e.target.value })} data-testid="cp-title" /></div>
+              <div className="full"><label htmlFor="cp-c">Client <i>*</i></label><input id="cp-c" className="input" value={f.client} onChange={e => setF({ ...f, client: e.target.value })} data-testid="cp-client" /></div>
+              <div><label htmlFor="cp-s">Service</label><select id="cp-s" className="select" value={f.svc} onChange={e => setF({ ...f, svc: +e.target.value })} data-testid="cp-service">{SERVICES.map((s, i) => <option key={s.key} value={i}>{s.name}</option>)}</select></div>
+              <div><label htmlFor="cp-d">Due date</label><input id="cp-d" type="date" className="input" value={f.due} onChange={e => setF({ ...f, due: e.target.value })} data-testid="cp-due" /></div>
+            </div>
+          </div>
+          <div className="modal-foot">
+            <button type="button" className="btn btn-subtle" onClick={onClose}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={!ok} data-testid="cp-create">Create</button>
+          </div>
+        </form>
+      </>
+    );
+  }
+
+  function Search({ onClose, go, enq, openEnq }) {
+    useEsc(onClose);
+    const [q, setQ] = useState(""); const [i, setI] = useState(0);
+    const s = q.trim().toLowerCase();
+    const items = useMemo(() => [
+      ...Object.entries(PAGES).filter(([, p]) => !s || p.label.toLowerCase().includes(s)).map(([id, p]) => ({ group: "Pages", icon: p.icon, label: p.label, run: () => go(id) })),
+      ...enq.filter(e => s && [e.name, e.org, e.id, e.email].join(" ").toLowerCase().includes(s)).slice(0, 6).map(e => ({ group: "Enquiries", icon: "inbox", label: e.org, hint: e.id, run: () => openEnq(e.id) })),
+    ], [s, enq]);
+    useEffect(() => setI(0), [s]);
+    const run = it => { onClose(); it.run(); };
+    let last = null;
+    return (
+      <>
+        <div className="blanket" onClick={onClose} />
+        <div className="modal cmd" role="dialog" aria-modal="true" aria-label="Search" data-testid="search-dialog">
+          <div className="cmd-input"><Icon n="search" s={18} />
+            <input autoFocus placeholder="Search NALIMAT" value={q} onChange={e => setQ(e.target.value)} data-testid="search-input"
+              onKeyDown={e => { if (e.key === "ArrowDown") { e.preventDefault(); setI(x => Math.min(items.length - 1, x + 1)); } if (e.key === "ArrowUp") { e.preventDefault(); setI(x => Math.max(0, x - 1)); } if (e.key === "Enter" && items[i]) run(items[i]); }} />
+          </div>
+          <div className="cmd-list">
+            {items.length === 0 && <div className="empty"><b>No results found</b>Try an organisation name or an enquiry ID like ENQ-1040.</div>}
+            {items.map((it, idx) => {
+              const head = it.group !== last ? <div className="cmd-group">{(last = it.group)}</div> : null;
+              return (
+                <React.Fragment key={it.group + it.label}>{head}
+                  <div className={`cmd-item ${idx === i ? "on" : ""}`} onMouseEnter={() => setI(idx)} onClick={() => run(it)}><Icon n={it.icon} s={16} /><span>{it.label}</span>{it.hint && <span className="hint mono">{it.hint}</span>}</div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+          <div className="cmd-foot"><span><span className="kbd">↑</span> <span className="kbd">↓</span> to navigate</span><span><span className="kbd">Enter</span> to select</span><span><span className="kbd">Esc</span> to close</span></div>
+        </div>
+      </>
+    );
+  }
+
+  function Skeleton() {
+    return (
+      <div className="page">
+        <div className="sk" style={{ width: 160, height: 14, marginBottom: 12 }} />
+        <div className="sk" style={{ width: 260, height: 26, marginBottom: 28 }} />
+        <div className="grid g-4" style={{ marginBottom: 24 }}>{[0, 1, 2, 3].map(i => <div key={i} className="sk" style={{ height: 104 }} />)}</div>
+        <div className="sk" style={{ height: 300 }} />
+      </div>
+    );
+  }
+
+  /* ================= App ================= */
+  function App() {
+    const initial = location.hash.slice(1);
+    const [page, setPageState] = useState(PAGES[initial] ? initial : "overview");
+    const [loading, setLoading] = useState(true);
+    const [collapsed, setCollapsed] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const [enq, setEnq] = useState(SEED_ENQ);
+    const [proj, setProj] = useState(SEED_PROJ);
+    const [drawer, setDrawer] = useState(null);
+    const [search, setSearch] = useState(false);
+    const [create, setCreate] = useState(false);
+    const [flags, setFlags] = useState([]);
+    const contentRef = useRef();
+
+    const flag = useCallback((title, body, kind = "ok") => {
+      const id = Math.random();
+      setFlags(f => [...f, { id, title, body, kind }]);
+      setTimeout(() => setFlags(f => f.filter(x => x.id !== id)), 3500);
+    }, []);
+    const go = useCallback(p => {
+      setPageState(p); setMobileOpen(false); setLoading(true);
+      history.replaceState(null, "", "#" + p);
+      contentRef.current && (contentRef.current.scrollTop = 0);
+    }, []);
+    useEffect(() => { document.title = `${PAGES[page].label} - NALIMAT`; }, [page]);
+    useEffect(() => { if (!loading) return; const t = setTimeout(() => setLoading(false), 220); return () => clearTimeout(t); }, [loading]);
+    useEffect(() => {
+      const h = e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearch(s => !s); }
+        if (e.key === "[" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) setCollapsed(c => !c);
+      };
+      window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
+    }, []);
+
+    const current = enq.find(e => e.id === drawer);
+    const newCount = enq.filter(e => e.status === "new").length;
+    const nextId = () => "PRJ-" + (Math.max(...proj.map(p => +p.id.slice(4))) + 1);
+    const convert = () => {
+      const e = current, id = nextId();
+      setEnq(l => l.map(x => x.id === e.id ? { ...x, status: "won" } : x));
+      setProj(l => [{ id, title: `${e.org} ${SERVICES[e.svc].short.toLowerCase()}`, client: e.org, svc: e.svc, stage: 0, due: "2027-02-28", owner: "SV" }, ...l]);
+      setDrawer(null); flag("Converted to project", `${id} was added to Understand.`);
+    };
+    const props = { enq, proj, go, openEnq: setDrawer };
+    const view = {
+      overview: <Overview {...props} />,
+      enquiries: <Enquiries {...props} setEnq={setEnq} />,
+      projects: <Projects {...props} setProj={setProj} openNew={() => setCreate(true)} />,
+      products: <Products go={go} />,
+      services: <Services {...props} />,
+      clients: <Clients {...props} />,
+      about: <About go={go} />,
+      settings: <Settings go={go} />,
+    }[page];
+
+    return (
+      <FlagCtx.Provider value={flag}>
+        <TopNav page={page} go={go} newCount={newCount} onSearch={() => setSearch(true)} onCreate={() => setCreate(true)} onMenu={() => setMobileOpen(o => !o)} />
+        <div className="layout">
+          <SideNav page={page} go={go} collapsed={collapsed} setCollapsed={setCollapsed} mobileOpen={mobileOpen} newCount={newCount} />
+          {mobileOpen && <div className="blanket mobile-only" style={{ zIndex: 25, top: "var(--top-h)" }} onClick={() => setMobileOpen(false)} />}
+          <main className="content" ref={contentRef} id="main">
+            {loading ? <Skeleton /> : <div className="page" key={page}>{view}</div>}
+          </main>
+        </div>
+
+        {current && <EnquiryDrawer e={current} onClose={() => setDrawer(null)} convert={convert}
+          setStatus={s => { setEnq(l => l.map(x => x.id === current.id ? { ...x, status: s } : x)); flag("Status updated", `${current.id} is now ${STATUS[s].label.toLowerCase()}.`); }} />}
+        {create && <CreateModal onClose={() => setCreate(false)} onCreate={f => {
+          const id = nextId();
+          setProj(l => [{ id, title: f.title.trim(), client: f.client.trim(), svc: f.svc, stage: 0, due: f.due, owner: "SV" }, ...l]);
+          setCreate(false); flag("Project created", `${id} · ${f.title.trim()}`);
+          if (page !== "projects") go("projects");
+        }} />}
+        {search && <Search onClose={() => setSearch(false)} go={go} enq={enq} openEnq={setDrawer} />}
+
+        <div className="flags" aria-live="polite">
+          {flags.map(f => (
+            <div key={f.id} className="flag" role="status">
+              <Icon n={f.kind === "warn" ? "warn" : "checkCircle"} s={22} style={f.kind === "warn" ? { color: "#E2B203" } : undefined} />
+              <div><b>{f.title}</b><span>{f.body}</span></div>
+            </div>
+          ))}
+        </div>
+      </FlagCtx.Provider>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

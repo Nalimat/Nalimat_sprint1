@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NALIMAT Technology – Technology that simplifies business</title>
+  <meta name="description" content="NALIMAT Technology builds websites, mobile applications, business software and UI/UX for small businesses, shops, growing companies and schools." />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --brand: #264653;
+      --brand-hover: #1D3640;
+      --teal: #2A9D8F;
+      --mustard: #E9C46A;
+      --orange: #F4A261;
+      --coral: #E76F51;
+      --text: #1F1F1F;
+      --text-2: #444746;
+      --text-3: #5F6368;
+      --line: #E6E3DD;
+      --soft: #F7F5F1;
+      --wash: #EEF4F5;
+      --link: #1F5F72;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 26px; color: var(--text); background: #fff; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img, svg { display: block; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Header ---------- */
+    .hdr { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+    .hdr.scrolled { border-bottom-color: var(--line); }
+    .hdr .wrap { height: 68px; display: flex; align-items: center; gap: 40px; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo b { font-size: 16px; font-weight: 800; letter-spacing: .14em; color: var(--brand); }
+    .nav { display: flex; gap: 8px; }
+    .nav a { padding: 8px 12px; border-radius: 6px; font-size: 15px; font-weight: 500; color: var(--text-2); }
+    .nav a:hover { background: var(--soft); color: var(--text); }
+    .hdr-cta { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 6px; font-size: 15px; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: background .12s, border-color .12s, box-shadow .12s; white-space: nowrap; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); box-shadow: 0 2px 6px rgba(38,70,83,.25); }
+    .btn-ghost { color: var(--brand); }
+    .btn-ghost:hover { background: var(--soft); }
+    .btn-outline { border-color: #C9C6BF; color: var(--text); background: #fff; }
+    .btn-outline:hover { border-color: var(--text-3); background: var(--soft); }
+    .btn-lg { height: 48px; padding: 0 26px; font-size: 16px; }
+    .btn:focus-visible, .nav a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; padding: 72px 0 64px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin-bottom: 16px; }
+    .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--coral); border-radius: 2px; }
+    h1 { font-size: 52px; line-height: 60px; font-weight: 700; letter-spacing: -.025em; color: var(--text); margin-bottom: 20px; }
+    h1 em { font-style: normal; color: var(--brand); position: relative; white-space: nowrap; }
+    h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 8px; background: var(--mustard); opacity: .45; z-index: -1; border-radius: 2px; }
+    .hero p.lead { font-size: 18px; line-height: 30px; color: var(--text-2); max-width: 540px; margin-bottom: 32px; }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-note { margin-top: 20px; font-size: 14px; color: var(--text-3); }
+
+    /* hero visual: a quiet product window */
+    .visual { position: relative; }
+    .win { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 60px -24px rgba(38,70,83,.28), 0 2px 6px rgba(0,0,0,.04); overflow: hidden; }
+    .win-bar { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #FBFAF8; }
+    .win-bar i { width: 9px; height: 9px; border-radius: 50%; background: #DDD8D0; }
+    .win-bar span { margin-left: 12px; height: 18px; flex: 1; max-width: 220px; border-radius: 9px; background: #F0EDE7; }
+    .win-body { display: grid; grid-template-columns: 120px 1fr; min-height: 300px; }
+    .win-side { border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; background: #FBFAF8; }
+    .win-side b { height: 8px; border-radius: 4px; background: #E5E1DA; }
+    .win-side b.on { background: var(--brand); width: 70%; }
+    .win-main { padding: 18px; display: grid; gap: 14px; align-content: start; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .kpi small { display: block; font-size: 11px; line-height: 14px; color: var(--text-3); font-weight: 600; }
+    .kpi strong { display: block; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--text); }
+    .chart { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .rows { display: grid; gap: 8px; }
+    .rows div { display: grid; grid-template-columns: 22px 1fr 54px; gap: 10px; align-items: center; }
+    .rows i { width: 22px; height: 22px; border-radius: 6px; }
+    .rows b { height: 8px; border-radius: 4px; background: #ECE8E1; }
+    .rows u { height: 18px; border-radius: 9px; text-decoration: none; }
+    .float-card { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 32px -14px rgba(38,70,83,.3); padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 18px; }
+    .float-card .ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+    .float-card b { display: block; font-weight: 700; color: var(--text); }
+    .float-card span { color: var(--text-3); }
+    .fc-1 { left: -28px; bottom: 36px; animation: bob 7s ease-in-out infinite; }
+    .fc-2 { right: -20px; top: -22px; animation: bob 8s ease-in-out 1s infinite; }
+    @keyframes bob { 50% { transform: translateY(-8px); } }
+
+    /* subtle drops (same language as the sign-in page) */
+    .drops { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+    .drops i { position: absolute; border-radius: 50%; }
+
+    /* ---------- Highlights ---------- */
+    .highlights { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--soft); }
+    .hl-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .hl { padding: 28px 24px; border-left: 1px solid var(--line); }
+    .hl:first-child { border-left: 0; padding-left: 0; }
+    .hl strong { display: block; font-size: 36px; line-height: 44px; font-weight: 700; color: var(--brand); letter-spacing: -.02em; }
+    .hl b { display: block; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--text); margin-top: 4px; }
+    .hl p { font-size: 14px; line-height: 21px; color: var(--text-3); margin-top: 2px; }
+
+    /* ---------- Sections ---------- */
+    section.sec { padding: 96px 0; }
+    section.sec.alt { background: var(--soft); }
+    .sec-head { max-width: 680px; margin-bottom: 48px; }
+    .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+    .sec-head.center .eyebrow { justify-content: center; }
+    h2 { font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -.02em; color: var(--text); margin-bottom: 14px; }
+    .sec-head p { font-size: 17px; line-height: 28px; color: var(--text-2); }
+    h3 { font-size: 18px; line-height: 26px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .card p, .step p, .seg p { font-size: 15px; line-height: 24px; color: var(--text-2); }
+
+    /* about */
+    .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+    .about-text p { font-size: 17px; line-height: 29px; color: var(--text-2); margin-bottom: 16px; }
+    .mv-list { display: grid; gap: 16px; }
+    .mv { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .mv .ic { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; }
+    .mv small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+    .mv p { font-size: 16px; line-height: 26px; color: var(--text); }
+
+    /* cards grid */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .card:hover { border-color: #D6D2CA; box-shadow: 0 14px 30px -18px rgba(38,70,83,.35); transform: translateY(-2px); }
+    .card .ic { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 20px; }
+    .ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .ic-teal { background: #E3F2EF; color: #1E6F65; }
+    .ic-brand { background: var(--wash); color: var(--brand); }
+    .ic-mustard { background: #FBF0D2; color: #7A5B00; }
+    .ic-coral { background: #FCE6DF; color: #B2452C; }
+    .ic-orange { background: #FDEBDC; color: #A4521A; }
+
+    /* products */
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .prod { border: 1px solid var(--line); border-radius: 16px; padding: 32px; background: #fff; display: flex; flex-direction: column; }
+    .prod-top { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .prod { min-width: 0; }
+    .prod-mark { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 800; }
+    .prod-top h3 { margin: 0; font-size: 22px; letter-spacing: .06em; }
+    .prod-top span { display: block; font-size: 14px; color: var(--text-3); line-height: 20px; }
+    .tag { margin-left: auto; font-size: 12px; font-weight: 700; line-height: 22px; padding: 0 10px; border-radius: 11px; white-space: nowrap; }
+    .tag-dev { background: #FBF0D2; color: #7A5B00; }
+    .tag-soon { background: #FCE6DF; color: #B2452C; }
+    .prod > p { font-size: 15px; line-height: 25px; color: var(--text-2); margin-bottom: 20px; }
+    .feat { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-bottom: 24px; }
+    .feat li { display: flex; gap: 10px; font-size: 14.5px; line-height: 22px; color: var(--text); }
+    .feat li svg { flex-shrink: 0; margin-top: 3px; color: var(--teal); }
+    .prod blockquote { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--brand); }
+
+    /* process */
+    .steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; position: relative; }
+    .steps::before { content: ""; position: absolute; left: 22px; right: 22px; top: 21px; height: 2px; background: repeating-linear-gradient(90deg, #D6D2CA 0 6px, transparent 6px 12px); }
+    .step { position: relative; }
+    .step .n { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 16px; margin-bottom: 18px; box-shadow: 0 0 0 6px var(--soft); }
+
+    /* segments */
+    .seg { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 24px 0; border-top: 1px solid var(--line); }
+    .seg .ic { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; }
+    .seg h3 { margin-bottom: 4px; }
+    .segs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+
+    /* CTA band */
+    .cta { padding: 0 0 96px; }
+    .cta-box { position: relative; overflow: hidden; border-radius: 20px; background: var(--brand); color: #fff; padding: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; }
+    .cta-box h2 { color: #fff; margin-bottom: 10px; }
+    .cta-box p { color: rgba(255,255,255,.82); font-size: 17px; line-height: 28px; max-width: 560px; }
+    .cta-box p a { color: var(--mustard); font-weight: 600; }
+    .cta-box .btn-primary { background: var(--mustard); color: #1F2A2E; }
+    .cta-box .btn-primary:hover { background: #F0D08A; }
+    .cta-box .btn-outline { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }
+    .cta-box .btn-outline:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.6); }
+    .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; position: relative; }
+    .cta-box::after { content: ""; position: absolute; right: -90px; bottom: -120px; width: 320px; height: 320px; border-radius: 50%; border: 28px solid rgba(233,196,106,.16); box-shadow: 0 0 0 28px rgba(42,157,143,.12), 0 0 0 56px rgba(231,111,81,.08); pointer-events: none; }
+
+    /* footer */
+    .ftr { border-top: 1px solid var(--line); padding: 40px 0; font-size: 14px; color: var(--text-3); }
+    .ftr .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .ftr nav { display: flex; gap: 20px; flex-wrap: wrap; }
+    .ftr a:hover { color: var(--text); }
+
+    /* reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 36px; }
+      .steps::before { display: none; }
+    }
+    @media (max-width: 960px) {
+      .nav { display: none; }
+      .hero .wrap, .about { grid-template-columns: 1fr; gap: 48px; }
+      h1 { font-size: 40px; line-height: 48px; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hl-grid { grid-template-columns: repeat(2, 1fr); }
+      .hl:nth-child(3) { border-left: 0; padding-left: 0; }
+      .hl:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .products { grid-template-columns: minmax(0, 1fr); }
+      .cta-box { grid-template-columns: 1fr; padding: 40px 32px; }
+      .fc-1 { left: 8px; } .fc-2 { right: 8px; }
+    }
+    @media (max-width: 600px) {
+      .hdr .wrap { gap: 12px; }
+      .hdr-cta .btn-ghost { display: none; }
+      section.sec { padding: 64px 0; }
+      h1 { font-size: 34px; line-height: 42px; }
+      h2 { font-size: 28px; line-height: 36px; }
+      .grid-4, .grid-5, .segs, .feat { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .hl-grid { grid-template-columns: 1fr; }
+      .hl { border-left: 0 !important; padding-left: 0 !important; border-top: 1px solid var(--line); }
+      .hl:first-child { border-top: 0; }
+      .win-body { grid-template-columns: 1fr; } .win-side { display: none; }
+      .float-card { display: none; }
+      .prod { padding: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= Header ================= -->
+  <header class="hdr" id="hdr" data-testid="site-header">
+    <div class="wrap">
+      <a href="#top" class="logo" aria-label="NALIMAT Technology home" data-testid="site-logo">
+        <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#264653"/><path d="M12.5 11.5 L27.5 28.5" fill="none" stroke="#E9C46A" stroke-width="4.5" stroke-linecap="round"/><path d="M12.5 28.5 V11.5 M27.5 28.5 V11.5" fill="none" stroke="#FBF7F0" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="32" r="2.4" fill="#E76F51"/></svg>
+        <b>NALIMAT</b>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#about" data-testid="nav-about">About</a>
+        <a href="#services" data-testid="nav-services">Services</a>
+        <a href="#products" data-testid="nav-products">Products</a>
+        <a href="#process" data-testid="nav-process">How we work</a>
+        <a href="#contact" data-testid="nav-contact">Contact</a>
+      </nav>
+      <div class="hdr-cta">
+        <a href="login.html" class="btn btn-ghost" data-testid="header-signin">Sign in</a>
+        <a href="login.html#signup" class="btn btn-primary" data-testid="header-signup">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= Hero ================= -->
+    <section class="hero" data-testid="hero">
+      <div class="drops" aria-hidden="true">
+        <i style="left:4%;top:18%;width:10px;height:10px;background:#E76F51;opacity:.18"></i>
+        <i style="left:46%;top:10%;width:8px;height:8px;background:#2A9D8F;opacity:.25"></i>
+        <i style="left:40%;top:86%;width:12px;height:12px;background:#E9C46A;opacity:.35"></i>
+        <i style="left:94%;top:14%;width:9px;height:9px;background:#E9C46A;opacity:.35"></i>
+        <i style="left:96%;top:80%;width:7px;height:7px;background:#264653;opacity:.18"></i>
+        <i style="left:2%;top:78%;width:6px;height:6px;background:#2A9D8F;opacity:.3"></i>
+      </div>
+      <div class="wrap">
+        <div>
+          <div class="eyebrow">Technology that simplifies business</div>
+          <h1>Technology built for the <em>way you work.</em></h1>
+          <p class="lead">We help small businesses, shops and growing companies simplify their operations through thoughtfully designed websites, applications and digital solutions.</p>
+          <div class="hero-cta">
+            <a href="#contact" class="btn btn-primary btn-lg" data-testid="hero-start-project">Start a project</a>
+            <a href="#services" class="btn btn-outline btn-lg" data-testid="hero-explore">Explore our solutions</a>
+          </div>
+          <p class="hero-note">Websites · Mobile apps · Business software · UI/UX design</p>
+        </div>
+
+        <div class="visual" aria-hidden="true">
+          <div class="win">
+            <div class="win-bar"><i></i><i></i><i></i><span></span></div>
+            <div class="win-body">
+              <div class="win-side"><b class="on"></b><b></b><b style="width:80%"></b><b style="width:60%"></b><b></b><b style="width:70%"></b></div>
+              <div class="win-main">
+                <div class="kpis">
+                  <div class="kpi"><small>Invoices</small><strong>128</strong></div>
+                  <div class="kpi"><small>Paid</small><strong>94%</strong></div>
+                  <div class="kpi"><small>Customers</small><strong>46</strong></div>
+                </div>
+                <div class="chart">
+                  <svg viewBox="0 0 300 90" width="100%" height="90" preserveAspectRatio="none">
+                    <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2A9D8F" stop-opacity=".22"/><stop offset="1" stop-color="#2A9D8F" stop-opacity="0"/></linearGradient></defs>
+                    <path d="M0 70 C 30 66, 50 52, 80 56 S 130 40, 160 44 S 220 18, 250 24 S 285 10, 300 8 V90 H0Z" fill="url(#g)"/>
+                    <path d="M0 70 C 30 66, 50 52, 80 56 S 130 40, 160 44 S 220 18, 250 24 S 285 10, 300 8" fill="none" stroke="#264653" stroke-width="2.4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="rows">
+                  <div><i style="background:#FBF0D2"></i><b></b><u style="background:#DDF3EF"></u></div>
+                  <div><i style="background:#FCE6DF"></i><b style="width:80%"></b><u style="background:#FBF0D2"></u></div>
+                  <div><i style="background:#E3F2EF"></i><b style="width:65%"></b><u style="background:#DDF3EF"></u></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="float-card fc-1"><span class="ic ic-teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><div><b>Invoice sent</b><span>INV-0128 · just now</span></div></div>
+          <div class="float-card fc-2"><span class="ic ic-mustard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 5h3"/></svg></span><div><b>App launched</b><span>Live on Android &amp; iOS</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Highlights ================= -->
+    <section class="highlights" aria-label="Company highlights" data-testid="highlights">
+      <div class="wrap hl-grid">
+        <div class="hl reveal" data-testid="highlight-services"><strong>4</strong><b>Core services</b><p>Websites, mobile apps, business software and UI/UX design.</p></div>
+        <div class="hl reveal" data-testid="highlight-products"><strong>2</strong><b>Own products</b><p>Invoicy in development, Studata coming next.</p></div>
+        <div class="hl reveal" data-testid="highlight-process"><strong>5</strong><b>Step delivery process</b><p>Understand, design, develop, launch and grow.</p></div>
+        <div class="hl reveal" data-testid="highlight-partner"><strong>1</strong><b>Technology partner</b><p>From idea and design through development and deployment.</p></div>
+      </div>
+    </section>
+
+    <!-- ================= About ================= -->
+    <section class="sec" id="about" data-testid="about">
+      <div class="wrap about">
+        <div class="about-text reveal">
+          <div class="eyebrow">About NALIMAT</div>
+          <h2>We turn ideas into digital solutions.</h2>
+          <p>NALIMAT Technology is a technology-driven company focused on creating digital solutions that help businesses, entrepreneurs and institutions work smarter.</p>
+          <p>From websites and mobile applications to our own software products, we combine technology, design and innovation to solve real-world challenges — making technology accessible, efficient and meaningful for businesses of every size.</p>
+        </div>
+        <div class="mv-list">
+          <article class="mv reveal" data-testid="mission">
+            <span class="ic ic-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+            <div><small>Our mission</small><p>To simplify everyday business and organizational operations through accessible, reliable and user-friendly technology.</p></div>
+          </article>
+          <article class="mv reveal" data-testid="vision">
+            <span class="ic ic-coral"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <div><small>Our vision</small><p>To become a trusted technology partner for businesses and institutions by building innovative digital products that make everyday work easier.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Services ================= -->
+    <section class="sec alt" id="services" data-testid="services">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="eyebrow">What we do</div>
+          <h2>Services built around your business</h2>
+          <p>One team for everything digital — from the first sketch to a product your customers use every day.</p>
+        </div>
+        <div class="grid-4">
+          <article class="card reveal" data-testid="service-web">
+            <span class="ic ic-brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+            <h3>Website Development</h3>
+            <p>Professional, responsive websites for businesses, shops, startups and brands to establish their digital presence.</p>
+          </article>
+          <article class="card reveal" data-testid="service-app">
+            <span class="ic ic-teal"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 5h3"/><circle cx="12" cy="18.3" r=".8" fill="currentColor"/></svg></span>
+            <h3>Mobile Applications</h3>
+            <p>User-friendly mobile applications designed to streamline operations, improve accessibility and connect customers.</p>
+          </article>
+          <article class="card reveal" data-testid="service-software">
+            <span class="ic ic-mustard"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13v-3M11 13V8M15 13v-2"/></svg></span>
+            <h3>Business Software</h3>
+            <p>Digital tools for billing, management, monitoring, tracking and business workflows.</p>
+          </article>
+          <article class="card reveal" data-testid="service-ux">
+            <span class="ic ic-coral"><svg viewBox="0 0 24 24"><path d="M12 3 5 14l7 7 7-7z"/><circle cx="12" cy="12.5" r="1.6"/><path d="M12 3v7.9"/></svg></span>
+            <h3>UI/UX &amp; Product Design</h3>
+            <p>Simple, intuitive and thoughtfully designed digital experiences for websites, apps and software.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Products ================= -->
+    <section class="sec" id="products" data-testid="products">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="eyebrow">Our products</div>
+          <h2>Software we build and own</h2>
+          <p>Alongside client work, we build products that solve everyday problems for businesses and schools.</p>
+        </div>
+        <div class="products">
+          <article class="prod reveal" data-testid="product-invoicy">
+            <div class="prod-top">
+              <span class="prod-mark" style="background:#E76F51">I</span>
+              <div><h3>INVOICY</h3><span>Quotation &amp; invoice management</span></div>
+              <span class="tag tag-dev">In development</span>
+            </div>
+            <p>A quotation and invoice management application for small businesses, shop owners, freelancers and service providers — create quotations, generate invoices and organise billing in one place.</p>
+            <ul class="feat">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Professional quotations</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Tax invoices</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Customer &amp; business details</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Quotation &amp; invoice status</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Business-ready documents</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Letterhead formats</li>
+            </ul>
+            <blockquote>A smarter way to manage your business paperwork.</blockquote>
+          </article>
+          <article class="prod reveal" data-testid="product-studata">
+            <div class="prod-top">
+              <span class="prod-mark" style="background:#264653">S</span>
+              <div><h3>STUDATA</h3><span>Student monitoring &amp; management</span></div>
+              <span class="tag tag-soon">Upcoming</span>
+            </div>
+            <p>A digital platform that helps educational institutions monitor, manage and organise student information, activities and progress through one centralised system.</p>
+            <ul class="feat">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Student profiles</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Attendance tracking</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Academic progress</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Activity tracking</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Reports &amp; analytics</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Parent &amp; teacher communication</li>
+            </ul>
+            <blockquote>Designed to bring student information and monitoring together.</blockquote>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Why NALIMAT ================= -->
+    <section class="sec alt" id="why" data-testid="why">
+      <div class="wrap">
+        <div class="sec-head center reveal">
+          <div class="eyebrow">Why NALIMAT</div>
+          <h2>Practical technology, thoughtfully made</h2>
+        </div>
+        <div class="grid-5">
+          <article class="card reveal"><span class="ic ic-brand"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg></span><h3>Built around real problems</h3><p>Practical solutions rather than unnecessary complexity.</p></article>
+          <article class="card reveal"><span class="ic ic-teal"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><h3>Simple and user-friendly</h3><p>Technology should be easy for everyone to use.</p></article>
+          <article class="card reveal"><span class="ic ic-mustard"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><h3>Affordable and scalable</h3><p>Solutions designed to support businesses as they grow.</p></article>
+          <article class="card reveal"><span class="ic ic-coral"><svg viewBox="0 0 24 24"><path d="M12 3 5 14l7 7 7-7z"/><circle cx="12" cy="12.5" r="1.6"/></svg></span><h3>Design meets technology</h3><p>UI/UX design, development and functionality together.</p></article>
+          <article class="card reveal"><span class="ic ic-orange"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><h3>One technology partner</h3><p>From idea and design to development and deployment.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Process ================= -->
+    <section class="sec alt" id="process" style="padding-top:0" data-testid="process">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="eyebrow">How we work</div>
+          <h2>A clear, five-step process</h2>
+          <p>You always know what's happening, what's next and when it will be ready.</p>
+        </div>
+        <ol class="steps">
+          <li class="step reveal"><span class="n" style="background:#264653">1</span><h3>Understand</h3><p>We understand your business, needs, challenges and goals.</p></li>
+          <li class="step reveal"><span class="n" style="background:#2A9D8F">2</span><h3>Design</h3><p>We create intuitive interfaces and plan the right digital experience.</p></li>
+          <li class="step reveal"><span class="n" style="background:#C9A13F">3</span><h3>Develop</h3><p>We build reliable websites, mobile apps and software solutions.</p></li>
+          <li class="step reveal"><span class="n" style="background:#E08A4B">4</span><h3>Launch</h3><p>We test, deploy and deliver your digital product.</p></li>
+          <li class="step reveal"><span class="n" style="background:#E76F51">5</span><h3>Grow</h3><p>We support improvements, updates and future expansion.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= Who we serve ================= -->
+    <section class="sec" id="serve" data-testid="segments">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="eyebrow">Who we serve</div>
+          <h2>Made for businesses and institutions of every size</h2>
+        </div>
+        <div class="segs">
+          <div class="seg reveal"><span class="ic ic-brand"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg></span><div><h3>Retail shops &amp; stores</h3><p>Billing tools, websites, digital catalogues and practical business solutions.</p></div></div>
+          <div class="seg reveal"><span class="ic ic-teal"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><div><h3>Small businesses</h3><p>Custom websites, applications and digital tools to improve daily operations.</p></div></div>
+          <div class="seg reveal"><span class="ic ic-mustard"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><div><h3>Growing companies</h3><p>Digital platforms, management tools and custom software to support growth.</p></div></div>
+          <div class="seg reveal"><span class="ic ic-coral"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><div><h3>Schools &amp; institutions</h3><p>Student monitoring, digital management and education technology.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="cta" id="contact" data-testid="contact">
+      <div class="wrap">
+        <div class="cta-box reveal">
+          <div>
+            <h2>Have a project in mind?</h2>
+            <p>Tell us what you're building. Write to <a href="mailto:info@nalimat.com">info@nalimat.com</a> or create an account to track your project with us.</p>
+          </div>
+          <div class="cta-actions">
+            <a href="login.html#signup" class="btn btn-primary btn-lg" data-testid="cta-signup">Sign up</a>
+            <a href="mailto:info@nalimat.com" class="btn btn-outline btn-lg" data-testid="cta-email">Email us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr" data-testid="site-footer">
+    <div class="wrap">
+      <span>&copy; <span id="year"></span> NALIMAT Technology. Technology that simplifies business.</span>
+      <nav aria-label="Footer">
+        <a href="#about">About</a><a href="#services">Services</a><a href="#products">Products</a><a href="login.html">Sign in</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Header border once the page scrolls
+    const hdr = document.getElementById("hdr");
+    const onScroll = () => hdr.classList.toggle("scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+    // Reveal sections as they come into view
+    const els = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }), { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+      els.forEach((el, i) => { el.style.transitionDelay = (i % 5) * 60 + "ms"; io.observe(el); });
+    } else {
+      els.forEach(el => el.classList.add("in"));
+    }
+  </script>
+</body>
+</html>
