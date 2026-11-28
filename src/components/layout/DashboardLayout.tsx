@@ -65,6 +65,11 @@ export function DashboardLayout({ groups, workspace, tag, accountPath, aside, to
   const [mobile, setMobile] = useState(false);
   const loc = useLocation();
   useEffect(() => { setMobile(false); window.scrollTo(0, 0); }, [loc.pathname]);
+  useEffect(() => {
+    const items = groups.flatMap((g) => g.items);
+    const hit = items.find((i) => i.to === loc.pathname) ?? items.find((i) => !i.end && loc.pathname.startsWith(i.to));
+    document.title = `${hit?.label ?? tag} – NALIMAT ${tag}`;
+  }, [loc.pathname, groups, tag]);
 
   const sidebar = (
     <div className="flex h-full flex-col">
