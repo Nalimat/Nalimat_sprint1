@@ -270,10 +270,7 @@
         </div>
         <div class="err" id="e-email" role="alert"></div>
         <button type="button" class="link mt-12" data-go="forgot" data-testid="forgot-email-link">Forgot email or password?</button>
-        <div class="demo" data-testid="demo-credentials">
-          <b>Demo account</b> &middot; <span id="demo-text"></span>
-          <button type="button" class="link" id="demo-fill" data-testid="demo-fill">Use it</button>
-        </div>
+        <p class="hint">Not your computer? Use a private window to sign in.</p>
         <div class="actions">
           <button type="button" class="btn-text" data-go="signup" data-testid="create-account">Create account</button>
           <button type="submit" class="btn" data-testid="email-next">Next</button>
@@ -295,7 +292,6 @@
         </div>
         <div class="err" id="e-password" role="alert"></div>
         <label class="check"><input type="checkbox" id="show-pw" data-testid="show-password" /> Show password</label>
-        <label class="check"><input type="checkbox" id="keep" data-testid="keep-signed-in" /> Keep me signed in</label>
         <div class="actions">
           <button type="button" class="btn-text" data-go="forgot" data-testid="forgot-password">Forgot password?</button>
           <button type="submit" class="btn" id="signin-btn" data-testid="signin-button">Sign in</button>
@@ -355,6 +351,27 @@
           <button type="submit" class="btn" data-testid="forgot-submit">Send link</button>
         </div>
       </form>
+
+      <!-- RESET (after clicking the email link) -->
+      <form class="step" id="step-reset" novalidate data-testid="step-reset">
+        <h1>Set a new password</h1>
+        <p class="lead">Choose a new password for your NALIMAT account.</p>
+        <div class="field" id="f-rs-pw">
+          <input type="password" id="rs-pw" placeholder=" " autocomplete="new-password" data-testid="reset-password" />
+          <label for="rs-pw">New password</label>
+        </div>
+        <div class="err" id="e-rs-pw" role="alert"></div>
+        <div class="gap"></div>
+        <div class="field" id="f-rs-cf">
+          <input type="password" id="rs-cf" placeholder=" " autocomplete="new-password" data-testid="reset-confirm" />
+          <label for="rs-cf">Confirm new password</label>
+        </div>
+        <div class="err" id="e-rs-cf" role="alert"></div>
+        <div class="actions">
+          <span></span>
+          <button type="submit" class="btn" data-testid="reset-submit">Save password</button>
+        </div>
+      </form>
     </div>
   </main>
 
@@ -369,11 +386,14 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="supabase.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const card = $("card");
-    const steps = { email: "step-email", password: "step-password", signup: "step-signup", forgot: "step-forgot" };
-    const titles = { email: "Sign in", password: "Sign in", signup: "Create account", forgot: "Account recovery" };
+    const { sb, DASH } = window.NALIMAT;
+    const steps = { email: "step-email", password: "step-password", signup: "step-signup", forgot: "step-forgot", reset: "step-reset" };
+    const titles = { email: "Sign in", password: "Sign in", signup: "Create account", forgot: "Account recovery", reset: "New password" };
     let current = "email";
 
     function show(name) {
@@ -437,18 +457,18 @@
       setTimeout(close, ms);
     }
 
-    // ---- Accounts (demo only: replace with a real backend such as Supabase) ----
-    const DEMO = {
-      admin:  { email: "admin@nalimat.com",  password: "admin123",  name: "Sathiyajith", org: "NALIMAT Technology", role: "admin" },
-      client: { email: "client@nalimat.com", password: "client123", name: "Divya Mohan", org: "FreshMart", role: "client" },
+    // ---- Supabase auth ----
+    const pageUrl = location.origin + location.pathname;   // .../login.html
+    const authMsg = e => {
+      const m = (e && e.message) || "";
+      if (/invalid login credentials/i.test(m)) return "Wrong email or password. Try again or click Forgot password.";
+      if (/email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox for the link.";
+      if (/rate limit|too many/i.test(m)) return "Too many attempts. Please wait a minute and try again.";
+      if (/already registered|already exists/i.test(m)) return "An account with this email already exists";
+      if (/password/i.test(m) && /least|short|weak/i.test(m)) return "Password is too weak. Use 8+ characters with letters and numbers.";
+      if (/fetch|network/i.test(m)) return "Can't reach the server. Check your internet connection.";
+      return m || "Something went wrong. Please try again.";
     };
-    const store = {
-      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
-    };
-    const accounts = () => [DEMO.admin, DEMO.client, ...(store.get("nalimat.accounts") || [])];
-    const findAccount = em => accounts().find(a => a.email.toLowerCase() === em.toLowerCase());
-    const DASH = { admin: "admin.html", client: "client.html" };
 
     // ---- Role switch ----
     let role = "admin";
@@ -458,27 +478,16 @@
       $("lead").textContent = r === "admin"
         ? "Sign in to the NALIMAT admin console."
         : "Sign in to track your projects, invoices and support requests.";
-      $("demo-text").innerHTML = `<code>${DEMO[r].email}</code> / <code>${DEMO[r].password}</code>`;
       $("role-tag").textContent = r === "admin" ? "Admin" : "Client";
       clearErrors($("step-email"));
     }
     document.querySelectorAll(".role").forEach(b => b.addEventListener("click", () => setRole(b.dataset.role)));
-    $("demo-fill").addEventListener("click", () => {
-      $("email").value = DEMO[role].email;
-      $("step-email").requestSubmit();
-    });
-    let pendingAccount = null;
 
     // ---- Step 1: email ----
     $("step-email").addEventListener("submit", e => {
       e.preventDefault();
       const v = $("email").value.trim();
       if (!setErr("f-email", "e-email", emailMsg(v))) return;
-      const acc = findAccount(v);
-      if (!acc) return setErr("f-email", "e-email", "Couldn't find a NALIMAT account with this email");
-      if (acc.role !== role) return setErr("f-email", "e-email",
-        acc.role === "admin" ? "This is an admin account. Choose Admin above to sign in." : "This is a client account. Choose Client above to sign in.");
-      pendingAccount = acc;
       busy(true);
       setTimeout(() => {
         busy(false);
@@ -486,73 +495,119 @@
         $("chip-av").textContent = v[0];
         $("password").value = "";
         show("password");
-      }, 450);
+      }, 250);
     });
 
     // ---- Step 2: password ----
     $("show-pw").addEventListener("change", e => { $("password").type = e.target.checked ? "text" : "password"; });
-    $("step-password").addEventListener("submit", e => {
+    $("step-password").addEventListener("submit", async e => {
       e.preventDefault();
       const pw = $("password").value;
       if (!setErr("f-password", "e-password", pw ? "" : "Enter a password")) return;
       busy(true);
-      // TODO: replace with a real backend call
-      setTimeout(() => {
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: pw });
+        if (error) throw error;
+        const { data: profile, error: pErr } = await sb.from("profiles").select("role, full_name").eq("id", data.user.id).single();
+        if (pErr || !profile) throw new Error("Your account profile is missing. Please contact NALIMAT support.");
+        if (profile.role !== role) {
+          await sb.auth.signOut();
+          busy(false);
+          return setErr("f-password", "e-password",
+            profile.role === "admin" ? "This is an admin account. Go back and choose Admin." : "This is a client account. Go back and choose Client.");
+        }
         busy(false);
-        const acc = pendingAccount;
-        if (!acc || acc.password !== pw) return setErr("f-password", "e-password", "Wrong password. Try again or click Forgot password.");
-        const session = { email: acc.email, name: acc.name, org: acc.org, role: acc.role, at: Date.now() };
-        try {
-          localStorage.removeItem("nalimat.session"); sessionStorage.removeItem("nalimat.session");
-          ($("keep").checked ? localStorage : sessionStorage).setItem("nalimat.session", JSON.stringify(session));
-        } catch {}
-        toast("Login successful", acc.role === "admin" ? "Opening the admin console…" : "Opening your client dashboard…", "success", 2200);
-        setTimeout(() => { window.location.href = DASH[acc.role]; }, 1400);
-      }, 700);
+        toast("Login successful", profile.role === "admin" ? "Opening the admin console…" : "Opening your client dashboard…", "success", 2200);
+        setTimeout(() => { window.location.href = DASH[profile.role]; }, 900);
+      } catch (err) {
+        busy(false);
+        setErr("f-password", "e-password", authMsg(err));
+      }
     });
 
-    // ---- Sign up ----
-    $("step-signup").addEventListener("submit", e => {
+    // ---- Sign up (always creates a client account) ----
+    $("step-signup").addEventListener("submit", async e => {
       e.preventDefault();
       const name = $("su-name").value.trim(), em = $("su-email").value.trim(), pw = $("su-pw").value, cf = $("su-cf").value;
       let ok = setErr("f-name", "e-name", name ? "" : "Enter your name");
       ok = setErr("f-su-email", "e-su-email", emailMsg(em)) && ok;
       ok = setErr("f-su-pw", "e-su-pw", pw.length >= 8 ? "" : "Use 8 characters or more") && ok;
       ok = setErr("f-su-cf", "e-su-cf", cf && cf === pw ? "" : "Passwords don't match") && ok;
-      if (ok && findAccount(em)) ok = setErr("f-su-email", "e-su-email", "An account with this email already exists");
       if (!ok) return;
       busy(true);
-      // TODO: replace with a real backend call
-      setTimeout(() => {
+      try {
+        const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { full_name: name }, emailRedirectTo: pageUrl + "#client" } });
+        if (error) throw error;
         busy(false);
-        const list = store.get("nalimat.accounts") || [];
-        list.push({ email: em, password: pw, name, org: name, role: "client" });
-        store.set("nalimat.accounts", list);
         e.target.reset();
+        if (data.session) {
+          toast("Account created", "Opening your client dashboard…");
+          setTimeout(() => { window.location.href = DASH.client; }, 900);
+          return;
+        }
         setRole("client");
         $("email").value = em;
-        toast("Account created", "Sign in with your new account.");
+        toast("Confirm your email", "We sent a link to " + em + ". Click it, then sign in.", "info", 6000);
         show("email");
-      }, 700);
+      } catch (err) {
+        busy(false);
+        setErr("f-su-email", "e-su-email", authMsg(err));
+      }
     });
 
     // ---- Forgot ----
-    $("step-forgot").addEventListener("submit", e => {
+    $("step-forgot").addEventListener("submit", async e => {
       e.preventDefault();
       const v = $("fp-email").value.trim();
       if (!setErr("f-fp-email", "e-fp-email", emailMsg(v))) return;
       busy(true);
-      // TODO: replace with a real backend call
-      setTimeout(() => {
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(v, { redirectTo: pageUrl + "#reset" });
+        if (error) throw error;
         busy(false);
         e.target.reset();
         toast("Check your inbox", "If this email is registered, a reset link is on its way.", "info");
         show("email");
-      }, 600);
+      } catch (err) {
+        busy(false);
+        setErr("f-fp-email", "e-fp-email", authMsg(err));
+      }
     });
 
-    setRole(location.hash === "#client" ? "client" : "admin");
-    if (location.hash === "#signup") show("signup"); else $("email").focus();
+    // ---- Reset password (arrives from the email link) ----
+    $("step-reset").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pw = $("rs-pw").value, cf = $("rs-cf").value;
+      let ok = setErr("f-rs-pw", "e-rs-pw", pw.length >= 8 ? "" : "Use 8 characters or more");
+      ok = setErr("f-rs-cf", "e-rs-cf", cf && cf === pw ? "" : "Passwords don't match") && ok;
+      if (!ok) return;
+      busy(true);
+      try {
+        const { error } = await sb.auth.updateUser({ password: pw });
+        if (error) throw error;
+        await sb.auth.signOut();
+        busy(false);
+        e.target.reset();
+        history.replaceState(null, "", pageUrl);
+        toast("Password updated", "Sign in with your new password.");
+        show("email");
+      } catch (err) {
+        busy(false);
+        setErr("f-rs-pw", "e-rs-pw", authMsg(err));
+      }
+    });
+
+    // ---- Start-up ----
+    let recovering = /type=recovery/.test(location.hash);
+    sb.auth.onAuthStateChange(evt => { if (evt === "PASSWORD_RECOVERY") { recovering = true; show("reset"); } });
+    setRole(/client/.test(location.hash) ? "client" : "admin");
+    if (recovering || location.hash === "#reset") show("reset");
+    else if (location.hash === "#signup") show("signup");
+    else {
+      $("email").focus();
+      // Already signed in? Go straight to the right dashboard.
+      window.NALIMAT.getProfile().then(p => { if (p && !recovering) location.replace(DASH[p.role]); });
+    }
   </script>
 </body>
 </html>
