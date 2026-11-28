@@ -4,6 +4,8 @@ import { clsx } from "clsx";
 import { LogOut, Menu, User, X } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { Avatar, LogoMark } from "../ui/Misc";
+import { Button } from "../ui/Button";
+import { Modal } from "../ui/Modal";
 
 export interface NavItem { to: string; label: string; icon: ComponentType<{ className?: string }>; badge?: number; end?: boolean }
 export interface NavGroup { heading?: string; items: NavItem[] }
@@ -21,6 +23,7 @@ function ProfileMenu({ accountPath, tag }: { accountPath: string; tag: string })
   const { profile, signOut } = useAuth();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -52,10 +55,19 @@ function ProfileMenu({ accountPath, tag }: { accountPath: string; tag: string })
           <Link to={accountPath} onClick={() => setOpen(false)} role="menuitem" className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-cream-300">
             <User className="size-4 text-ink-2" />Account
           </Link>
-          <button onClick={logout} disabled={leaving} role="menuitem" className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold text-coral-800 hover:bg-coral-50 disabled:opacity-60">
-            <LogOut className="size-4" />{leaving ? "Signing out…" : "Log out"}
+          <button onClick={() => { setOpen(false); setConfirm(true); }} role="menuitem" className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold text-coral-800 hover:bg-coral-50">
+            <LogOut className="size-4" />Log out
           </button>
         </div>
+      )}
+      {confirm && (
+        <Modal title="Log out?" onClose={() => !leaving && setConfirm(false)}
+          footer={<>
+            <Button variant="secondary" onClick={() => setConfirm(false)} disabled={leaving} autoFocus>Stay signed in</Button>
+            <Button variant="danger" onClick={logout} loading={leaving}>{leaving ? "Logging out…" : "Log out"}</Button>
+          </>}>
+          <p className="text-[15px] text-ink-2">You'll be signed out of <b className="font-semibold text-ink">{profile.email}</b> on this device. You can sign back in anytime.</p>
+        </Modal>
       )}
     </div>
   );

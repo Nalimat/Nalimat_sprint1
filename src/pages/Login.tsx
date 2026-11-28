@@ -8,7 +8,7 @@ import { HOME_FOR } from "../auth/RequireRole";
 import type { Role } from "../lib/types";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Field";
-import { Logo } from "../components/ui/Misc";
+import { Logo, LogoMark } from "../components/ui/Misc";
 import { useToast } from "../components/ui/Toast";
 
 type Step = "email" | "password" | "signup" | "forgot" | "reset";
@@ -141,7 +141,7 @@ export default function Login() {
   };
 
   const RoleSwitch = (
-    <div role="radiogroup" aria-label="Sign in as" className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-[#F1EEE8] p-1">
+    <div role="radiogroup" aria-label="Sign in as" className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-mist-2 p-1">
       {(["admin", "client"] as const).map((r) => (
         <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => { setRole(r); setErr({}); }}
           className={clsx("flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition",
@@ -164,17 +164,13 @@ export default function Login() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-white">
-      {/* quiet background dots */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 hidden overflow-hidden sm:block">
-        {[["7%", "14%", 10, "#E76F51", .18], ["18%", "70%", 8, "#2A9D8F", .22], ["30%", "38%", 12, "#E9C46A", .3], ["72%", "20%", 9, "#2A9D8F", .2], ["88%", "62%", 12, "#E9C46A", .3], ["80%", "88%", 7, "#264653", .18], ["94%", "10%", 6, "#E76F51", .2]].map(([l, t, s, c, o], i) => (
-          <i key={i} className="absolute rounded-full" style={{ left: l as string, top: t as string, width: s as number, height: s as number, background: c as string, opacity: o as number }} />
-        ))}
-      </div>
+    <div className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <BrandPanel role={role} />
 
+      <div className="flex min-h-dvh flex-col">
       <main className="relative flex flex-1 items-start justify-center px-4 pt-8 sm:items-center sm:pt-12">
-        <div className={clsx("flex w-full max-w-md flex-col px-2 sm:px-6", busy && "[&_form]:opacity-90")}>
-          <Link to="/" className="mb-7 w-fit" aria-label="NALIMAT home"><Logo /></Link>
+        <div className={clsx("flex w-full max-w-[420px] flex-col px-2 sm:px-0", busy && "[&_form]:opacity-90")}>
+          <Link to="/" className="mb-8 w-fit lg:hidden" aria-label="NALIMAT home"><Logo /></Link>
 
           {step === "email" && (
             <form onSubmit={submitEmail} noValidate className="flex min-h-[400px] flex-col animate-in">
@@ -244,10 +240,56 @@ export default function Login() {
         </div>
       </main>
 
-      <footer className="relative mx-auto flex w-full max-w-md items-center justify-between gap-3 px-6 pb-6 pt-4 text-xs text-ink-3">
-        <Link to="/" className="flex items-center gap-1 rounded px-1 py-1.5 hover:text-ink"><ArrowLeft className="size-3.5" />nalimat.com</Link>
-        <nav className="flex gap-1"><a href="mailto:info@nalimat.com" className="rounded px-2 py-1.5 hover:bg-black/5 hover:text-ink">Help</a></nav>
+      <footer className="relative mx-auto flex w-full max-w-[420px] items-center justify-between gap-3 px-6 pb-6 pt-4 text-xs text-ink-3 sm:px-0">
+        <Link to="/" className="flex items-center gap-1 rounded px-1 py-1.5 hover:text-ink"><ArrowLeft className="size-3.5" />Back to nalimat.com</Link>
+        <a href="mailto:info@nalimat.com" className="rounded px-2 py-1.5 hover:bg-black/5 hover:text-ink">Need help?</a>
       </footer>
+      </div>
     </div>
+  );
+}
+
+/** Desktop-only side panel: shows what each role gets after signing in. */
+function BrandPanel({ role }: { role: Role }) {
+  const client = role === "client";
+  return (
+    <aside className="relative hidden overflow-hidden bg-night p-12 text-white lg:flex lg:flex-col">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.07]"
+        style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "56px 56px", maskImage: "radial-gradient(ellipse 80% 60% at 30% 60%,#000 30%,transparent 75%)" }} />
+      <Link to="/" className="relative flex w-fit items-center gap-2.5" aria-label="NALIMAT home">
+        <LogoMark size={30} /><span className="text-[17px] font-bold tracking-tight">Nalimat</span>
+      </Link>
+
+      <div className="relative my-auto max-w-[440px] py-12">
+        <h2 className="text-[34px] font-bold leading-[1.1] tracking-[-.025em]">
+          {client ? "Follow your project from first sketch to launch." : "Run every client project from one place."}
+        </h2>
+        <p className="mt-4 text-[16px] leading-7 text-white/70">
+          {client ? "See progress, milestones and invoices, and raise a request whenever you need something." : "Projects, invoices and support requests, updated live for you and your clients."}
+        </p>
+
+        {/* mini portal preview */}
+        <div className="mt-10 rounded-2xl bg-white p-5 text-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-semibold">Billing and invoicing suite</p>
+              <p className="mt-0.5 text-xs text-ink-3">PRJ-108, business software</p>
+            </div>
+            <span className="rounded bg-mustard-50 px-1.5 text-[11px] font-bold leading-5 text-mustard-800">Develop</span>
+          </div>
+          <div className="mt-4 grid grid-cols-5 gap-1">
+            {["Understand", "Design", "Develop", "Launch", "Grow"].map((s, i) => (
+              <div key={s}><div className={clsx("h-1.5 rounded-full", i < 2 ? "bg-teal" : i === 2 ? "bg-mustard" : "bg-mist-2")} /><span className={clsx("mt-1.5 block truncate text-[10.5px] font-semibold", i === 2 ? "text-ink" : "text-ink-3")}>{s}</span></div>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center justify-between border-t border-rule pt-3 text-[13px]">
+            <span className="text-ink-2">Next milestone: billing module</span>
+            <span className="font-semibold tabular-nums">55%</span>
+          </div>
+        </div>
+      </div>
+
+      <p className="relative text-[13px] text-white/50">&copy; {new Date().getFullYear()} NALIMAT Technology</p>
+    </aside>
   );
 }

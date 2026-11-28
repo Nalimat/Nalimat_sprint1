@@ -1,81 +1,97 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { clsx } from "clsx";
 import {
-  ArrowRight, BarChart3, Briefcase, Check, Eye, Globe, GraduationCap, Mail, Menu, MonitorSmartphone, PenTool,
-  Smartphone, Store, Target, TrendingUp, UserRound, X, Sparkles, Layers,
+  BarChart3, Briefcase, Check, Globe, GraduationCap, Mail, Menu, PenTool, Smartphone, Store, TrendingUp, X,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { HOME_FOR } from "../auth/RequireRole";
-import { Logo } from "../components/ui/Misc";
+import { LogoMark } from "../components/ui/Misc";
 
-const NAV = [["#about", "About"], ["#services", "Services"], ["#products", "Products"], ["#process", "How we work"], ["#contact", "Contact"]];
+type Icon = LucideIcon;
 
-const SERVICES = [
-  { icon: Globe, tone: "bg-brand-50 text-brand", title: "Website Development", text: "Professional, responsive websites for businesses, shops, startups and brands to establish their digital presence." },
-  { icon: Smartphone, tone: "bg-teal-50 text-teal-700", title: "Mobile Applications", text: "User-friendly mobile applications designed to streamline operations, improve accessibility and connect customers." },
-  { icon: BarChart3, tone: "bg-mustard-50 text-mustard-800", title: "Business Software", text: "Digital tools for billing, management, monitoring, tracking and business workflows." },
-  { icon: PenTool, tone: "bg-coral-50 text-coral-800", title: "UI/UX & Product Design", text: "Simple, intuitive and thoughtfully designed digital experiences for websites, apps and software." },
+const NAV = [["#services", "Services"], ["#products", "Products"], ["#process", "How we work"], ["#contact", "Contact"]] as const;
+
+const SERVICES: { icon: Icon; title: string; text: string; examples: string }[] = [
+  { icon: Globe, title: "Websites", text: "Fast, responsive sites that explain what you do and bring in enquiries.", examples: "Shop catalogues, school sites, company profiles" },
+  { icon: Smartphone, title: "Mobile apps", text: "Android and iOS apps your customers and staff will actually open.", examples: "Bookings, delivery tracking, field staff apps" },
+  { icon: BarChart3, title: "Business software", text: "Billing, stock, attendance and reports, built around your daily routine.", examples: "GST billing, inventory, dashboards" },
+  { icon: PenTool, title: "UI/UX design", text: "Clear screens and flows, tested before a line of code is written.", examples: "App redesigns, prototypes, design systems" },
 ];
-const PRODUCTS = [
-  { mark: "I", color: "#E76F51", name: "INVOICY", sub: "Quotation & invoice management", tag: ["In development", "bg-mustard-50 text-mustard-800"],
-    text: "A quotation and invoice management application for small businesses, shop owners, freelancers and service providers — create quotations, generate invoices and organise billing in one place.",
-    feats: ["Professional quotations", "Tax invoices", "Customer & business details", "Quotation & invoice status", "Business-ready documents", "Letterhead formats"],
-    quote: "A smarter way to manage your business paperwork." },
-  { mark: "S", color: "#264653", name: "STUDATA", sub: "Student monitoring & management", tag: ["Upcoming", "bg-coral-50 text-coral-800"],
-    text: "A digital platform that helps educational institutions monitor, manage and organise student information, activities and progress through one centralised system.",
-    feats: ["Student profiles", "Attendance tracking", "Academic progress", "Activity tracking", "Reports & analytics", "Parent & teacher communication"],
-    quote: "Designed to bring student information and monitoring together." },
-];
-const WHY = [
-  { icon: Target, tone: "bg-brand-50 text-brand", title: "Built around real problems", text: "Practical solutions rather than unnecessary complexity." },
-  { icon: UserRound, tone: "bg-teal-50 text-teal-700", title: "Simple and user-friendly", text: "Technology should be easy for everyone to use." },
-  { icon: TrendingUp, tone: "bg-mustard-50 text-mustard-800", title: "Affordable and scalable", text: "Solutions designed to support businesses as they grow." },
-  { icon: Layers, tone: "bg-coral-50 text-coral-800", title: "Design meets technology", text: "UI/UX design, development and functionality together." },
-  { icon: Briefcase, tone: "bg-sandy-50 text-sandy-800", title: "One technology partner", text: "From idea and design to development and deployment." },
-];
+
 const STEPS = [
-  ["Understand", "We understand your business, needs, challenges and goals.", "#264653"],
-  ["Design", "We create intuitive interfaces and plan the right digital experience.", "#2A9D8F"],
-  ["Develop", "We build reliable websites, mobile apps and software solutions.", "#C9A13F"],
-  ["Launch", "We test, deploy and deliver your digital product.", "#E08A4B"],
-  ["Grow", "We support improvements, updates and future expansion.", "#E76F51"],
-];
-const SEGMENTS = [
-  { icon: Store, tone: "bg-brand-50 text-brand", title: "Retail shops & stores", text: "Billing tools, websites, digital catalogues and practical business solutions." },
-  { icon: Briefcase, tone: "bg-teal-50 text-teal-700", title: "Small businesses", text: "Custom websites, applications and digital tools to improve daily operations." },
-  { icon: TrendingUp, tone: "bg-mustard-50 text-mustard-800", title: "Growing companies", text: "Digital platforms, management tools and custom software to support growth." },
-  { icon: GraduationCap, tone: "bg-coral-50 text-coral-800", title: "Schools & institutions", text: "Student monitoring, digital management and education technology." },
+  ["Understand", "We sit with you, learn how the work happens today and agree what success looks like."],
+  ["Design", "You see and click through the screens before we build, so changes are cheap."],
+  ["Develop", "We build in short cycles and show progress every week in your client portal."],
+  ["Launch", "We test on real devices, deploy, and train your team to use it."],
+  ["Grow", "We stay on for fixes, updates and the next feature you need."],
 ];
 
-function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    if (!("IntersectionObserver" in window)) return setSeen(true);
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div ref={ref} style={{ transitionDelay: `${delay}ms` }}
-      className={clsx("transition duration-700 ease-out motion-reduce:transition-none", seen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0", className)}>
-      {children}
-    </div>
-  );
-}
+const SEGMENTS: { icon: Icon; title: string; text: string }[] = [
+  { icon: Store, title: "Retail shops", text: "Billing, digital catalogues and a website customers can find." },
+  { icon: Briefcase, title: "Small businesses", text: "Tools that replace notebooks, spreadsheets and WhatsApp threads." },
+  { icon: TrendingUp, title: "Growing companies", text: "Custom software that keeps up as teams and branches grow." },
+  { icon: GraduationCap, title: "Schools", text: "Student records, attendance and parent communication in one place." },
+];
 
-function Eyebrow({ children, center }: { children: ReactNode; center?: boolean }) {
-  return (
-    <div className={clsx("mb-4 flex items-center gap-2 text-[13px] font-bold uppercase tracking-[.1em] text-teal", center && "justify-center")}>
-      <span className="h-0.5 w-[18px] rounded bg-coral" />{children}
-    </div>
-  );
-}
+const ITEMS = [
+  ["Cotton saree", "4", "6,800.00"],
+  ["Silk dupatta", "2", "2,400.00"],
+  ["Blouse stitching", "1", "300.00"],
+];
 
-function Icon({ icon: I, tone, size = "md" }: { icon: typeof Globe; tone: string; size?: "md" | "lg" }) {
-  return <span className={clsx("grid shrink-0 place-items-center", tone, size === "lg" ? "size-12 rounded-xl" : "size-11 rounded-[10px]")}><I className="size-[22px]" strokeWidth={1.9} /></span>;
+/** The hero's one orchestrated moment: an Invoicy invoice fills in, then gets stamped paid. */
+function InvoiceDemo() {
+  return (
+    <figure className="relative mx-auto w-full max-w-[440px]">
+      <div className="relative rounded-2xl bg-white p-5 text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,.55),0_0_0_1px_rgba(255,255,255,.06)] sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[15px] font-bold leading-tight">Sri Murugan Textiles</p>
+            <p className="mt-0.5 text-xs text-ink-3">GSTIN 33ABCDE1234F1Z5</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs font-semibold text-ink-3">Tax invoice</p>
+            <p className="font-mono text-[13px] font-semibold">INV-0142</p>
+          </div>
+        </div>
+
+        <table className="mt-6 w-full text-[13px]">
+          <thead>
+            <tr className="border-b border-rule text-left text-xs text-ink-3">
+              <th className="pb-2 font-medium">Item</th><th className="pb-2 text-right font-medium">Qty</th><th className="pb-2 text-right font-medium">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ITEMS.map(([n, q, a], i) => (
+              <tr key={n} className="animate-row border-b border-rule/70" style={{ animationDelay: `${350 + i * 220}ms` }}>
+                <td className="py-2.5">{n}</td><td className="py-2.5 text-right text-ink-2">{q}</td><td className="py-2.5 text-right">₹{a}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <dl className="mt-4 grid animate-row gap-1.5 text-[13px]" style={{ animationDelay: "1050ms" }}>
+          <div className="flex justify-between text-ink-2"><dt>Subtotal</dt><dd>₹9,500.00</dd></div>
+          <div className="flex justify-between text-ink-2"><dt>CGST 2.5%</dt><dd>₹237.50</dd></div>
+          <div className="flex justify-between text-ink-2"><dt>SGST 2.5%</dt><dd>₹237.50</dd></div>
+          <div className="mt-2 flex items-baseline justify-between border-t border-ink pt-3">
+            <dt className="font-semibold">Total</dt><dd className="text-2xl font-bold tracking-tight">₹9,975.00</dd>
+          </div>
+        </dl>
+
+        {/* stamp sits in the empty middle of the totals block, between labels and amounts */}
+        <div aria-hidden className="pointer-events-none absolute bottom-[86px] left-[34%] sm:bottom-[98px] sm:left-[36%]">
+          <div className="animate-stamp rounded-lg border-[3px] border-mustard bg-white/85 px-3 py-1.5 text-mustard-800" style={{ animationDelay: "1500ms" }}>
+            <p className="text-lg font-extrabold leading-none tracking-wide">PAID</p>
+            <p className="mt-0.5 whitespace-nowrap text-[10px] font-semibold leading-none">via UPI, 28 Nov</p>
+          </div>
+        </div>
+      </div>
+      <figcaption className="mt-4 text-center text-[13px] text-white/60">Invoicy, our billing app for shops. Launching early 2027.</figcaption>
+    </figure>
+  );
 }
 
 export default function Home() {
@@ -83,263 +99,201 @@ export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   useEffect(() => {
-    document.title = "NALIMAT Technology – Technology that simplifies business";
-    const f = () => setScrolled(window.scrollY > 8);
+    document.title = "NALIMAT Technology – Software for small businesses, shops and schools";
+    const f = () => setScrolled(window.scrollY > 24);
     f(); window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
 
+  const signupHref = "/login?as=client&mode=signup";
+
   return (
-    <div className="bg-white text-ink [scroll-padding-top:80px]">
-      {/* Header */}
-      <header className={clsx("sticky top-0 z-30 border-b bg-white/90 backdrop-blur-md transition-colors", scrolled ? "border-line" : "border-transparent")}>
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 sm:h-[68px] sm:px-6">
-          <a href="#top" aria-label="NALIMAT Technology home"><Logo /></a>
-          <nav className="hidden gap-1 lg:flex" aria-label="Main">
-            {NAV.map(([h, l]) => <a key={h} href={h} className="rounded-md px-3 py-2 text-[15px] font-medium text-ink-2 hover:bg-cream-200 hover:text-ink">{l}</a>)}
+    <div className="bg-white text-ink">
+      {/* ---------- Header ---------- */}
+      <header className={clsx("fixed inset-x-0 top-0 z-30 transition-colors duration-300",
+        scrolled || menu ? "border-b border-rule bg-white/90 text-ink backdrop-blur-md" : "border-b border-transparent text-white")}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5 sm:px-8">
+          <a href="#top" className="flex items-center gap-2.5" aria-label="NALIMAT Technology home">
+            <LogoMark size={30} />
+            <span className="text-[17px] font-bold tracking-tight">Nalimat</span>
+          </a>
+          <nav className="hidden gap-1 md:flex" aria-label="Main">
+            {NAV.map(([h, l]) => (
+              <a key={h} href={h} className={clsx("rounded-md px-3 py-2 text-[14.5px] font-medium transition-colors",
+                scrolled ? "text-ink-2 hover:bg-mist hover:text-ink" : "text-white/75 hover:bg-white/10 hover:text-white")}>{l}</a>
+            ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
             {profile ? (
-              <Link to={HOME_FOR[profile.role]} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-600">Dashboard <ArrowRight className="size-4" /></Link>
+              <Link to={HOME_FOR[profile.role]} className="inline-flex h-9 items-center rounded-lg bg-teal px-4 text-sm font-semibold text-white hover:bg-teal-700">Open dashboard</Link>
             ) : (
               <>
-                <Link to="/login" className="hidden h-10 items-center rounded-lg px-4 text-sm font-semibold text-brand hover:bg-cream-200 sm:inline-flex">Sign in</Link>
-                <Link to="/login?as=client&mode=signup" className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-600">Sign up</Link>
+                <Link to="/login" className={clsx("hidden h-9 items-center rounded-lg px-3.5 text-sm font-semibold sm:inline-flex",
+                  scrolled ? "text-ink hover:bg-mist" : "text-white hover:bg-white/10")}>Sign in</Link>
+                <a href="#contact" className="inline-flex h-9 items-center rounded-lg bg-teal px-4 text-sm font-semibold text-white hover:bg-teal-700">Start a project</a>
               </>
             )}
-            <button onClick={() => setMenu((m) => !m)} className="grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-cream-200 lg:hidden" aria-label="Menu" aria-expanded={menu}>
+            <button onClick={() => setMenu((m) => !m)} aria-label="Menu" aria-expanded={menu}
+              className={clsx("grid size-9 place-items-center rounded-lg md:hidden", scrolled || menu ? "hover:bg-mist" : "hover:bg-white/10")}>
               {menu ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
           </div>
         </div>
         {menu && (
-          <nav className="border-t border-line bg-white px-4 pb-4 pt-2 lg:hidden animate-in" aria-label="Mobile">
-            {NAV.map(([h, l]) => <a key={h} href={h} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-3 text-base font-medium text-ink-2 hover:bg-cream-200">{l}</a>)}
-            {!profile && <Link to="/login" className="mt-1 block rounded-lg px-3 py-3 text-base font-semibold text-brand hover:bg-cream-200">Sign in</Link>}
+          <nav className="border-t border-rule bg-white px-5 pb-4 pt-2 md:hidden" aria-label="Mobile">
+            {NAV.map(([h, l]) => <a key={h} href={h} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-3 text-base font-medium text-ink-2 hover:bg-mist">{l}</a>)}
+            {!profile && <Link to="/login" className="block rounded-lg px-3 py-3 text-base font-semibold text-brand hover:bg-mist">Sign in</Link>}
           </nav>
         )}
       </header>
 
       <main id="top">
-        {/* Hero */}
-        <section className="relative overflow-hidden py-14 sm:py-20">
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_.95fr]">
-            <div className="animate-in">
-              <Eyebrow>Technology that simplifies business</Eyebrow>
-              <h1 className="text-[34px] font-bold leading-[1.15] tracking-tight sm:text-5xl sm:leading-[1.12] lg:text-[52px]">
-                Technology built for the{" "}
-                <em className="relative whitespace-nowrap not-italic text-brand">way you work.<span className="absolute inset-x-0 bottom-1 -z-10 h-2 rounded-sm bg-mustard/45" /></em>
+        {/* ---------- Hero ---------- */}
+        <section className="relative overflow-hidden bg-night pb-20 pt-32 text-white sm:pb-28 sm:pt-40">
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.07]"
+            style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "56px 56px", maskImage: "radial-gradient(ellipse 70% 60% at 70% 40%,#000 30%,transparent 75%)" }} />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <h1 className="max-w-[16ch] text-[40px] font-bold leading-[1.05] tracking-[-.03em] sm:text-[56px] lg:text-[64px]">
+                Software that fits the way your business already works.
               </h1>
-              <p className="mb-8 mt-5 max-w-xl text-lg leading-8 text-ink-2">We help small businesses, shops and growing companies simplify their operations through thoughtfully designed websites, applications and digital solutions.</p>
-              <div className="flex flex-wrap gap-3">
-                <a href="#contact" className="inline-flex h-12 items-center gap-2 rounded-lg bg-brand px-6 text-[15px] font-semibold text-white shadow-sm hover:bg-brand-600">Start a project <ArrowRight className="size-4" /></a>
-                <a href="#services" className="inline-flex h-12 items-center rounded-lg border border-[#C9C6BF] bg-white px-6 text-[15px] font-semibold hover:bg-cream-200">Explore our solutions</a>
+              <p className="mt-6 max-w-[52ch] text-lg leading-8 text-white/75">
+                We build websites, mobile apps and billing tools for shops, growing companies and schools. Then we stay on to keep them running.
+              </p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <a href="#contact" className="inline-flex h-12 items-center rounded-lg bg-teal px-6 text-[15px] font-semibold text-white shadow-[0_8px_24px_-8px_rgba(42,157,143,.7)] hover:bg-[#25897D]">Start a project</a>
+                <a href="#services" className="inline-flex h-12 items-center rounded-lg border border-white/20 px-6 text-[15px] font-semibold text-white hover:border-white/40 hover:bg-white/5">See what we build</a>
               </div>
-              <p className="mt-5 text-sm text-ink-3">Websites · Mobile apps · Business software · UI/UX design</p>
             </div>
+            <InvoiceDemo />
+          </div>
+        </section>
 
-            {/* product window */}
-            <div className="relative mx-auto w-full max-w-lg" aria-hidden>
-              <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_30px_60px_-24px_rgba(38,70,83,.28)]">
-                <div className="flex h-9 items-center gap-1.5 border-b border-line bg-[#FBFAF8] px-3.5">
-                  <i className="size-2 rounded-full bg-[#DDD8D0]" /><i className="size-2 rounded-full bg-[#DDD8D0]" /><i className="size-2 rounded-full bg-[#DDD8D0]" />
-                  <span className="ml-3 h-[18px] max-w-[220px] flex-1 rounded-full bg-[#F0EDE7]" />
+        {/* ---------- Services ---------- */}
+        <section id="services" className="scroll-mt-16 py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+              <div>
+                <h2 className="max-w-[18ch] text-3xl font-bold leading-tight tracking-[-.02em] sm:text-[40px]">One team for everything digital.</h2>
+                <p className="mt-4 max-w-[42ch] text-[17px] leading-7 text-ink-2">From the first sketch to the app your customers use every day, the same people design, build and support it.</p>
+              </div>
+              <ul className="grid border-t border-rule sm:grid-cols-2">
+                {SERVICES.map(({ icon: I, title, text, examples }, i) => (
+                  <li key={title} className={clsx("border-b border-rule py-7 sm:pr-8", i % 2 === 1 && "sm:border-l sm:pl-8 sm:pr-0")}>
+                    <I className="size-6 text-teal" strokeWidth={1.8} />
+                    <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+                    <p className="mt-1.5 text-[15px] leading-6 text-ink-2">{text}</p>
+                    <p className="mt-3 text-[13px] text-ink-3">{examples}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Products ---------- */}
+        <section id="products" className="scroll-mt-16 bg-mist py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <h2 className="max-w-[20ch] text-3xl font-bold leading-tight tracking-[-.02em] sm:text-[40px]">Products we build and own.</h2>
+            <p className="mt-4 max-w-[56ch] text-[17px] leading-7 text-ink-2">Alongside client work, we make our own software for problems we see again and again.</p>
+
+            <div className="mt-12 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+              <article className="rounded-2xl bg-white p-7 ring-1 ring-rule sm:p-9">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="grid size-11 place-items-center rounded-xl bg-coral text-lg font-extrabold text-white">I</span>
+                  <h3 className="text-2xl font-bold tracking-tight">Invoicy</h3>
+                  <span className="ml-auto rounded-full bg-mustard-50 px-3 py-1 text-xs font-semibold text-mustard-800">In development, early 2027</span>
                 </div>
-                <div className="grid min-h-[280px] sm:grid-cols-[110px_1fr]">
-                  <div className="hidden flex-col gap-2.5 border-r border-line bg-[#FBFAF8] p-3 sm:flex">
-                    <b className="h-2 w-[70%] rounded bg-brand" />{[100, 80, 60, 100, 70].map((w, i) => <b key={i} className="h-2 rounded bg-[#E5E1DA]" style={{ width: `${w}%` }} />)}
-                  </div>
-                  <div className="grid content-start gap-3.5 p-4">
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {[["Invoices", "128"], ["Paid", "94%"], ["Customers", "46"]].map(([k, v]) => (
-                        <div key={k} className="rounded-[10px] border border-line px-3 py-2"><small className="block text-[11px] font-semibold text-ink-3">{k}</small><strong className="text-xl font-bold">{v}</strong></div>
-                      ))}
-                    </div>
-                    <div className="rounded-[10px] border border-line p-3">
-                      <svg viewBox="0 0 300 90" className="h-[86px] w-full" preserveAspectRatio="none">
-                        <defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#2A9D8F" stopOpacity=".22" /><stop offset="1" stopColor="#2A9D8F" stopOpacity="0" /></linearGradient></defs>
-                        <path d="M0 70 C 30 66, 50 52, 80 56 S 130 40, 160 44 S 220 18, 250 24 S 285 10, 300 8 V90 H0Z" fill="url(#hg)" />
-                        <path d="M0 70 C 30 66, 50 52, 80 56 S 130 40, 160 44 S 220 18, 250 24 S 285 10, 300 8" fill="none" stroke="#264653" strokeWidth="2.4" strokeLinecap="round" />
-                      </svg>
-                    </div>
-                  </div>
+                <p className="mt-5 max-w-[58ch] text-[16px] leading-7 text-ink-2">Quotations and GST invoices for shop owners, freelancers and service businesses. Create a quote, turn it into an invoice, and see what's been paid.</p>
+                <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  {["Quotations that convert to invoices", "GST-ready tax invoices", "Customer and business details", "Paid and pending at a glance", "Your letterhead on every document", "Share as PDF on WhatsApp"].map((f) => (
+                    <li key={f} className="flex gap-2.5 text-[14.5px]"><Check className="mt-0.5 size-4 shrink-0 text-teal" strokeWidth={2.6} />{f}</li>
+                  ))}
+                </ul>
+              </article>
+
+              <article className="flex flex-col rounded-2xl bg-night p-7 text-white sm:p-9">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="grid size-11 place-items-center rounded-xl bg-white/10 text-lg font-extrabold">S</span>
+                  <h3 className="text-2xl font-bold tracking-tight">Studata</h3>
+                  <span className="ml-auto rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80">Coming later in 2027</span>
                 </div>
-              </div>
-              <div className="absolute -left-3 bottom-8 hidden items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-3 text-[13px] shadow-lift sm:flex">
-                <span className="grid size-8 place-items-center rounded-lg bg-teal-50 text-teal-700"><Check className="size-4" strokeWidth={2.6} /></span>
-                <div><b className="block">Invoice sent</b><span className="text-ink-3">INV-0128 · just now</span></div>
-              </div>
-              <div className="absolute -right-3 -top-5 hidden items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-3 text-[13px] shadow-lift sm:flex">
-                <span className="grid size-8 place-items-center rounded-lg bg-mustard-50 text-mustard-800"><MonitorSmartphone className="size-4" /></span>
-                <div><b className="block">App launched</b><span className="text-ink-3">Live on Android &amp; iOS</span></div>
-              </div>
+                <p className="mt-5 text-[16px] leading-7 text-white/75">Student records, attendance and progress for schools, with updates parents can see.</p>
+                <ul className="mt-6 grid gap-3">
+                  {["Student profiles and attendance", "Academic progress reports", "Parent and teacher messages"].map((f) => (
+                    <li key={f} className="flex gap-2.5 text-[14.5px] text-white/90"><Check className="mt-0.5 size-4 shrink-0 text-mustard" strokeWidth={2.6} />{f}</li>
+                  ))}
+                </ul>
+                <a href={`mailto:info@nalimat.com?subject=${encodeURIComponent("Studata early access")}`} className="mt-auto pt-8 text-sm font-semibold text-mustard hover:underline">Ask for early access</a>
+              </article>
             </div>
           </div>
         </section>
 
-        {/* Highlights */}
-        <section className="border-y border-line bg-[#F7F5F1]" aria-label="Company highlights">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4">
-            {[["4", "Core services", "Websites, mobile apps, business software and UI/UX design."], ["2", "Own products", "Invoicy in development, Studata coming next."], ["5", "Step delivery process", "Understand, design, develop, launch and grow."], ["1", "Technology partner", "From idea and design through development and deployment."]].map(([n, t, d], i) => (
-              <Reveal key={t} delay={i * 60} className={clsx("py-6 pr-4 sm:py-7", i % 2 === 1 && "pl-4 sm:pl-6", i > 1 && "border-t border-line lg:border-t-0", i > 0 && "lg:border-l lg:border-line lg:pl-6")}>
-                <strong className="block text-3xl font-bold tracking-tight text-brand sm:text-4xl">{n}</strong>
-                <b className="mt-1 block text-[15px] font-bold">{t}</b>
-                <p className="mt-0.5 text-sm leading-[21px] text-ink-3">{d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* About */}
-        <section id="about" className="py-16 sm:py-24">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
-            <Reveal>
-              <Eyebrow>About NALIMAT</Eyebrow>
-              <h2 className="mb-4 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">We turn ideas into digital solutions.</h2>
-              <p className="mb-4 text-[17px] leading-[29px] text-ink-2">NALIMAT Technology is a technology-driven company focused on creating digital solutions that help businesses, entrepreneurs and institutions work smarter.</p>
-              <p className="text-[17px] leading-[29px] text-ink-2">From websites and mobile applications to our own software products, we combine technology, design and innovation to solve real-world challenges — making technology accessible, efficient and meaningful for businesses of every size.</p>
-            </Reveal>
-            <div className="grid gap-4">
-              {[{ icon: Target, tone: "bg-teal-50 text-teal-700", k: "Our mission", v: "To simplify everyday business and organizational operations through accessible, reliable and user-friendly technology." },
-                { icon: Eye, tone: "bg-coral-50 text-coral-800", k: "Our vision", v: "To become a trusted technology partner for businesses and institutions by building innovative digital products that make everyday work easier." }].map((m, i) => (
-                <Reveal key={m.k} delay={i * 80} className="flex gap-4 rounded-xl border border-line bg-white p-6">
-                  <Icon icon={m.icon} tone={m.tone} />
-                  <div><small className="mb-1 block text-xs font-bold uppercase tracking-[.1em] text-ink-3">{m.k}</small><p className="leading-relaxed">{m.v}</p></div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Services */}
-        <section id="services" className="bg-[#F7F5F1] py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="mb-12 max-w-2xl">
-              <Eyebrow>What we do</Eyebrow>
-              <h2 className="mb-3.5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">Services built around your business</h2>
-              <p className="text-[17px] leading-7 text-ink-2">One team for everything digital — from the first sketch to a product your customers use every day.</p>
-            </Reveal>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {SERVICES.map((s, i) => (
-                <Reveal key={s.title} delay={i * 60} className="rounded-xl border border-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lift sm:p-7">
-                  <Icon icon={s.icon} tone={s.tone} size="lg" />
-                  <h3 className="mb-2 mt-5 text-lg font-bold">{s.title}</h3>
-                  <p className="text-[15px] leading-6 text-ink-2">{s.text}</p>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Products */}
-        <section id="products" className="py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="mb-12 max-w-2xl">
-              <Eyebrow>Our products</Eyebrow>
-              <h2 className="mb-3.5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">Software we build and own</h2>
-              <p className="text-[17px] leading-7 text-ink-2">Alongside client work, we build products that solve everyday problems for businesses and schools.</p>
-            </Reveal>
-            <div className="grid gap-6 lg:grid-cols-2">
-              {PRODUCTS.map((p, i) => (
-                <Reveal key={p.name} delay={i * 80} className="flex flex-col rounded-2xl border border-line bg-white p-6 sm:p-8">
-                  <div className="mb-5 flex flex-wrap items-center gap-3.5">
-                    <span className="grid size-[52px] place-items-center rounded-xl text-[22px] font-extrabold text-white" style={{ background: p.color }}>{p.mark}</span>
-                    <div><h3 className="text-[22px] font-bold tracking-[.06em]">{p.name}</h3><span className="text-sm text-ink-3">{p.sub}</span></div>
-                    <span className={clsx("ml-auto rounded-full px-2.5 text-xs font-bold leading-[22px]", p.tag[1])}>{p.tag[0]}</span>
-                  </div>
-                  <p className="mb-5 text-[15px] leading-relaxed text-ink-2">{p.text}</p>
-                  <ul className="mb-6 grid gap-x-5 gap-y-2.5 sm:grid-cols-2">
-                    {p.feats.map((f) => <li key={f} className="flex gap-2.5 text-[14.5px]"><Check className="mt-0.5 size-4 shrink-0 text-teal" strokeWidth={2.6} />{f}</li>)}
-                  </ul>
-                  <blockquote className="mt-auto border-t border-line pt-4 text-[15px] font-semibold text-brand">{p.quote}</blockquote>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Why */}
-        <section className="bg-[#F7F5F1] py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-              <Eyebrow center>Why NALIMAT</Eyebrow>
-              <h2 className="text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">Practical technology, thoughtfully made</h2>
-            </Reveal>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-              {WHY.map((w, i) => (
-                <Reveal key={w.title} delay={i * 50} className="rounded-xl border border-line bg-white p-6">
-                  <Icon icon={w.icon} tone={w.tone} size="lg" />
-                  <h3 className="mb-1.5 mt-5 font-bold">{w.title}</h3>
-                  <p className="text-[15px] leading-6 text-ink-2">{w.text}</p>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Process */}
-        <section id="process" className="bg-[#F7F5F1] pb-16 sm:pb-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="mb-12 max-w-2xl">
-              <Eyebrow>How we work</Eyebrow>
-              <h2 className="mb-3.5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">A clear, five-step process</h2>
-              <p className="text-[17px] leading-7 text-ink-2">You always know what's happening, what's next and when it will be ready.</p>
-            </Reveal>
-            <ol className="relative grid gap-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-6">
-              <span aria-hidden className="absolute left-[22px] right-[22px] top-[21px] hidden h-0.5 bg-[repeating-linear-gradient(90deg,#D6D2CA_0_6px,transparent_6px_12px)] lg:block" />
-              {STEPS.map(([t, d, c], i) => (
-                <Reveal key={t} delay={i * 60} className="relative">
-                  <span className="relative mb-4 grid size-11 place-items-center rounded-full font-bold text-white shadow-[0_0_0_6px_#F7F5F1]" style={{ background: c }}>{i + 1}</span>
-                  <h3 className="mb-1.5 text-lg font-bold">{t}</h3>
-                  <p className="text-[15px] leading-6 text-ink-2">{d}</p>
-                </Reveal>
+        {/* ---------- Process ---------- */}
+        <section id="process" className="scroll-mt-16 py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <h2 className="max-w-[22ch] text-3xl font-bold leading-tight tracking-[-.02em] sm:text-[40px]">You always know what's happening next.</h2>
+            <p className="mt-4 max-w-[56ch] text-[17px] leading-7 text-ink-2">Every project follows the same five stages. You can watch each one move in your client portal.</p>
+            <ol className="mt-14 grid gap-10 md:grid-cols-5 md:gap-6">
+              {STEPS.map(([t, d], i) => (
+                <li key={t} className="relative md:pt-10">
+                  <span aria-hidden className={clsx("absolute left-0 top-[11px] hidden h-px md:block", i < STEPS.length - 1 ? "right-[-24px] bg-rule" : "right-0 bg-transparent")} />
+                  <span className={clsx("relative grid size-6 place-items-center rounded-full text-xs font-bold md:absolute md:top-0",
+                    i === STEPS.length - 1 ? "bg-teal text-white" : "bg-night text-white")}>{i + 1}</span>
+                  <h3 className="mt-4 text-lg font-semibold md:mt-0">{t}</h3>
+                  <p className="mt-1.5 text-[15px] leading-6 text-ink-2">{d}</p>
+                </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* Segments */}
-        <section className="py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="mb-10 max-w-2xl">
-              <Eyebrow>Who we serve</Eyebrow>
-              <h2 className="text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">Made for businesses and institutions of every size</h2>
-            </Reveal>
-            <div className="grid gap-x-12 sm:grid-cols-2">
-              {SEGMENTS.map((s, i) => (
-                <Reveal key={s.title} delay={i * 50} className="flex gap-4 border-t border-line py-6">
-                  <Icon icon={s.icon} tone={s.tone} />
-                  <div><h3 className="mb-1 text-lg font-bold">{s.title}</h3><p className="text-[15px] leading-6 text-ink-2">{s.text}</p></div>
-                </Reveal>
-              ))}
+        {/* ---------- Who we work with ---------- */}
+        <section className="border-t border-rule py-20 sm:py-24">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+            <div>
+              <h2 className="max-w-[18ch] text-3xl font-bold leading-tight tracking-[-.02em] sm:text-[40px]">Built for businesses of every size.</h2>
+              <p className="mt-4 max-w-[44ch] text-[17px] leading-7 text-ink-2">We keep things simple and affordable, and design them to grow with you.</p>
             </div>
+            <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+              {SEGMENTS.map(({ icon: I, title, text }) => (
+                <li key={title} className="flex gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mist text-brand"><I className="size-5" strokeWidth={1.9} /></span>
+                  <div><h3 className="font-semibold">{title}</h3><p className="mt-1 text-[15px] leading-6 text-ink-2">{text}</p></div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        {/* CTA */}
-        <section id="contact" className="pb-16 sm:pb-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="relative grid items-center gap-8 overflow-hidden rounded-[20px] bg-brand p-8 text-white sm:p-14 lg:grid-cols-[1fr_auto]">
-              <span aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 size-80 rounded-full border-[28px] border-mustard/15 shadow-[0_0_0_28px_rgba(42,157,143,.12),0_0_0_56px_rgba(231,111,81,.08)]" />
-              <div className="relative">
-                <h2 className="mb-2.5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">Have a project in mind?</h2>
-                <p className="max-w-xl text-[17px] leading-7 text-white/80">Tell us what you're building. Write to <a href="mailto:info@nalimat.com" className="font-semibold text-mustard hover:underline">info@nalimat.com</a> or create an account to track your project with us.</p>
+        {/* ---------- Contact ---------- */}
+        <section id="contact" className="scroll-mt-16 px-5 pb-20 sm:px-8 sm:pb-28">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-night px-7 py-14 text-white sm:px-14 sm:py-20">
+            <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.06]"
+              style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "56px 56px", maskImage: "radial-gradient(ellipse 60% 80% at 100% 100%,#000 20%,transparent 70%)" }} />
+            <div className="relative grid items-end gap-10 lg:grid-cols-[1.4fr_1fr]">
+              <div>
+                <h2 className="max-w-[18ch] text-3xl font-bold leading-tight tracking-[-.02em] sm:text-[44px]">Tell us what you want to build.</h2>
+                <p className="mt-5 max-w-[50ch] text-[17px] leading-7 text-white/75">Write to us with a few lines about your business. We reply within one working day with next steps and a rough estimate.</p>
               </div>
-              <div className="relative flex flex-wrap gap-3">
-                <Link to="/login?as=client&mode=signup" className="inline-flex h-12 items-center gap-2 rounded-lg bg-mustard px-6 text-[15px] font-semibold text-[#1F2A2E] hover:bg-[#F0D08A]"><Sparkles className="size-4" />Sign up</Link>
-                <a href="mailto:info@nalimat.com" className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/35 px-6 text-[15px] font-semibold hover:border-white/60 hover:bg-white/10"><Mail className="size-4" />Email us</a>
+              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+                <a href="mailto:info@nalimat.com" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 text-[15px] font-semibold text-night hover:bg-mist"><Mail className="size-4" />info@nalimat.com</a>
+                {!profile && <Link to={signupHref} className="inline-flex h-12 items-center justify-center rounded-lg border border-white/20 px-6 text-[15px] font-semibold hover:border-white/40 hover:bg-white/5">Create a client account</Link>}
               </div>
-            </Reveal>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line py-10 text-sm text-ink-3">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 sm:px-6">
-          <span>&copy; {new Date().getFullYear()} NALIMAT Technology. Technology that simplifies business.</span>
-          <nav className="flex flex-wrap gap-5" aria-label="Footer">
-            <a href="#about" className="hover:text-ink">About</a><a href="#services" className="hover:text-ink">Services</a><a href="#products" className="hover:text-ink">Products</a><Link to="/login" className="hover:text-ink">Sign in</Link>
+      <footer className="border-t border-rule">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="flex items-center gap-2.5 text-ink"><LogoMark size={24} /><span className="font-semibold">NALIMAT Technology</span></div>
+          <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
+            {NAV.map(([h, l]) => <a key={h} href={h} className="hover:text-ink">{l}</a>)}
+            <Link to="/login" className="hover:text-ink">Sign in</Link>
           </nav>
+          <span>&copy; {new Date().getFullYear()} NALIMAT Technology</span>
         </div>
       </footer>
     </div>
